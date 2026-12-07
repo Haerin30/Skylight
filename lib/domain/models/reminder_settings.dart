@@ -62,8 +62,6 @@ class ReminderSettings {
       WaxEventType.grandma,
       WaxEventType.turtle,
     },
-    this.shardRemindersEnabled = true,
-    this.redShardsOnly = false,
     this.leadMinutes = 5,
     this.quietHoursEnabled = true,
     this.quietStartHour = 23,
@@ -75,8 +73,6 @@ class ReminderSettings {
   });
 
   final Set<WaxEventType> enabledWaxEvents;
-  final bool shardRemindersEnabled;
-  final bool redShardsOnly;
   final int leadMinutes;
   final bool quietHoursEnabled;
   final int quietStartHour;
@@ -99,8 +95,6 @@ class ReminderSettings {
 
   ReminderSettings copyWith({
     Set<WaxEventType>? enabledWaxEvents,
-    bool? shardRemindersEnabled,
-    bool? redShardsOnly,
     int? leadMinutes,
     bool? quietHoursEnabled,
     int? quietStartHour,
@@ -112,9 +106,6 @@ class ReminderSettings {
   }) {
     return ReminderSettings(
       enabledWaxEvents: enabledWaxEvents ?? this.enabledWaxEvents,
-      shardRemindersEnabled:
-          shardRemindersEnabled ?? this.shardRemindersEnabled,
-      redShardsOnly: redShardsOnly ?? this.redShardsOnly,
       leadMinutes: leadMinutes ?? this.leadMinutes,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStartHour: quietStartHour ?? this.quietStartHour,
@@ -128,8 +119,6 @@ class ReminderSettings {
 
   Map<String, dynamic> toJson() => {
     'enabledWaxEvents': enabledWaxEvents.map((e) => e.id).toList(),
-    'shardRemindersEnabled': shardRemindersEnabled,
-    'redShardsOnly': redShardsOnly,
     'leadMinutes': leadMinutes,
     'quietHoursEnabled': quietHoursEnabled,
     'quietStartHour': quietStartHour,
@@ -160,8 +149,6 @@ class ReminderSettings {
 
     return ReminderSettings(
       enabledWaxEvents: parsedEvents,
-      shardRemindersEnabled: json['shardRemindersEnabled'] as bool? ?? true,
-      redShardsOnly: json['redShardsOnly'] as bool? ?? false,
       leadMinutes: (json['leadMinutes'] as num?)?.toInt() ?? 5,
       quietHoursEnabled: json['quietHoursEnabled'] as bool? ?? true,
       quietStartHour: (json['quietStartHour'] as num?)?.toInt() ?? 23,

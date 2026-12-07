@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/major_event.dart';
-import 'package:skylight/domain/models/shard_info.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
+import 'package:skylight/ui/features/events/views/shard_calendar_web_view.dart';
 import 'package:skylight/ui/features/today/view_models/sky_schedule_view_model.dart';
 
 /// Dashboard screen ("Today" tab): next wax event, today's shard, daily caps, resets.
@@ -23,7 +23,6 @@ class TodayView extends StatelessWidget {
         final now = viewModel.nowUtc;
         final settings = viewModel.settings;
         final nextWax = viewModel.nextOrActiveWaxEvent;
-        final shard = viewModel.todayShard;
         final checklist = viewModel.checklist;
         final isDark = settings.useDarkTheme;
 
@@ -69,11 +68,7 @@ class TodayView extends StatelessWidget {
                   viewModel: viewModel,
                 ),
               const SizedBox(height: 16),
-              _TodayShardBanner(
-                shard: shard,
-                nowUtc: now,
-                viewModel: viewModel,
-              ),
+              const _ShardCalendarQuickCard(),
               const SizedBox(height: 20),
               SectionHeader(
                 title: 'Daily Wax & Routine',
@@ -285,103 +280,64 @@ class _NextWaxHeroCard extends StatelessWidget {
   }
 }
 
-class _TodayShardBanner extends StatelessWidget {
-  const _TodayShardBanner({
-    required this.shard,
-    required this.nowUtc,
-    required this.viewModel,
-  });
-
-  final ShardDayInfo shard;
-  final DateTime nowUtc;
-  final SkyScheduleViewModel viewModel;
+class _ShardCalendarQuickCard extends StatelessWidget {
+  const _ShardCalendarQuickCard();
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isRed = shard.color == ShardColor.red;
-    final accent = !shard.hasShard
-        ? theme.colorScheme.onSurfaceVariant
-        : (isRed ? SkyColors.shardRed : SkyColors.shardBlack);
 
-    final activeWindow = shard.activeWindowAt(nowUtc);
-    final nextWindow = shard.nextWindowAt(nowUtc);
-
-    String timingLine;
-    if (!shard.hasShard) {
-      timingLine = 'Peaceful skies across all realms today.';
-    } else if (activeWindow != null) {
-      timingLine =
-          'Active now — ends in ${SkyTime.formatCountdown(activeWindow.endUtc.difference(nowUtc))}';
-    } else if (nextWindow != null) {
-      timingLine =
-          'Next landing at ${formatSkyClockTime(nextWindow.landUtc, viewModel.settings)} '
-          '(${SkyTime.formatCountdown(nextWindow.landUtc.difference(nowUtc))})';
-    } else {
-      timingLine = 'All shard windows for today have finished.';
-    }
-
-    return SkyCard(
-      borderColor: shard.hasShard ? accent.withValues(alpha: 0.45) : null,
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(12),
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => context.push('/shards'),
+      child: SkyCard(
+        borderColor: SkyColors.shardRed.withValues(alpha: 0.4),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: SkyColors.shardRed.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.diamond_outlined,
+                color: SkyColors.shardRed,
+              ),
             ),
-            child: Icon(
-              shard.hasShard
-                  ? Icons.auto_awesome_mosaic_rounded
-                  : Icons.cloud_done_outlined,
-              color: accent,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      shard.hasShard ? shard.color!.label : 'No Shard Today',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (shard.realm != null) ...[
-                      const SizedBox(width: 8),
-                      RealmBadge(realm: shard.realm!),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 3),
-                if (shard.hasShard)
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    '${shard.area} • ${shard.rewardLabel}',
+                    'Live Shard Calendar',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Check today’s Black/Red shards via sky-shards.com',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                const SizedBox(height: 2),
-                Text(
-                  timingLine,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: activeWindow != null
-                        ? accent
-                        : theme.colorScheme.onSurface,
-                    fontWeight: activeWindow != null
-                        ? FontWeight.w600
-                        : FontWeight.w500,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+            IconButton(
+              tooltip: 'Open in external browser',
+              icon: const Icon(Icons.open_in_new, size: 18),
+              onPressed: openSkyShardsInBrowser,
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ],
+        ),
       ),
     );
   }

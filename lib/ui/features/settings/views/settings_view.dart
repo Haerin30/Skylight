@@ -255,27 +255,6 @@ class SettingsView extends StatelessWidget {
                         s.copyWith(quietHoursEnabled: v),
                       ),
                     ),
-                    const Divider(height: 1),
-                    SwitchListTile(
-                      title: const Text('Shard Eruption Alerts'),
-                      value: s.shardRemindersEnabled,
-                      onChanged: (v) => viewModel.updateSettings(
-                        s.copyWith(shardRemindersEnabled: v),
-                      ),
-                    ),
-                    if (s.shardRemindersEnabled) ...[
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        title: const Text('Red Shards Only'),
-                        subtitle: const Text(
-                          'Only alert for Ascended Candle (Red) shards',
-                        ),
-                        value: s.redShardsOnly,
-                        onChanged: (v) => viewModel.updateSettings(
-                          s.copyWith(redShardsOnly: v),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),

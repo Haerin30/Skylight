@@ -19,12 +19,16 @@ void main() {
 
       // Today tab
       expect(find.text('SkyLight'), findsOneWidget);
+      expect(find.text('Live Shard Calendar'), findsOneWidget);
       expect(find.text('Daily Wax & Routine'), findsOneWidget);
 
-      // Events tab + Seasons segment
+      // Events tab + Shards (sky-shards.com integration) + Seasons segment
       await tester.tap(find.text('Events'));
       await tester.pumpAndSettle();
       expect(find.text('Events & Shards'), findsOneWidget);
+      await tester.tap(find.text('Shards'));
+      await tester.pumpAndSettle();
+      expect(find.text('Open sky-shards.com'), findsOneWidget);
       await tester.tap(find.text('Seasons'));
       await tester.pumpAndSettle();
       expect(find.text('Live Season & Catalog'), findsOneWidget);
