@@ -26,24 +26,44 @@ class SkyTime {
     return _pacific!;
   }
 
+  /// Unwraps any [DateTime] (including [tz.TZDateTime]) into a pure Dart UTC
+  /// [DateTime] so `.toLocal()` always uses the OS timezone rather than `tz.local`.
+  static DateTime toNativeUtc(DateTime moment) {
+    return DateTime.fromMicrosecondsSinceEpoch(
+      moment.microsecondsSinceEpoch,
+      isUtc: true,
+    );
+  }
+
   /// Converts any [DateTime] to Sky server Pacific Time (`America/Los_Angeles`).
   static tz.TZDateTime toPacific(DateTime moment) {
     ensureInitialized();
-    return tz.TZDateTime.from(moment.toUtc(), pacificLocation);
+    return tz.TZDateTime.from(toNativeUtc(moment), pacificLocation);
   }
 
-  /// Converts any [DateTime] to the user's selected [SkyDisplayTimezone].
+  /// Converts any [DateTime] into wall-clock components in the user's selected
+  /// [SkyDisplayTimezone] (pure Dart [DateTime] for safe `DateFormat` display).
   static DateTime toDisplayTime(DateTime moment, SkyDisplayTimezone timezone) {
     ensureInitialized();
-    final utc = moment.toUtc();
+    final nativeUtc = toNativeUtc(moment);
     final iana = timezone.ianaId;
     if (iana == null) {
-      return utc.toLocal();
+      return nativeUtc.toLocal();
     }
-    return tz.TZDateTime.from(utc, tz.getLocation(iana));
+    final zoned = tz.TZDateTime.from(nativeUtc, tz.getLocation(iana));
+    return DateTime(
+      zoned.year,
+      zoned.month,
+      zoned.day,
+      zoned.hour,
+      zoned.minute,
+      zoned.second,
+      zoned.millisecond,
+      zoned.microsecond,
+    );
   }
 
-  /// Builds a UTC [DateTime] from Sky server Pacific calendar components.
+  /// Builds a pure Dart UTC [DateTime] from Sky server Pacific calendar components.
   static DateTime pacificToUtc(
     int year,
     int month,
@@ -53,7 +73,7 @@ class SkyTime {
     int second = 0,
   ]) {
     ensureInitialized();
-    return tz.TZDateTime(
+    final zoned = tz.TZDateTime(
       pacificLocation,
       year,
       month,
@@ -61,7 +81,8 @@ class SkyTime {
       hour,
       minute,
       second,
-    ).toUtc();
+    );
+    return toNativeUtc(zoned);
   }
 
   /// Stable `YYYY-MM-DD` key for the Sky server day containing [moment].

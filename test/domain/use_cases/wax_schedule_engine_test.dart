@@ -3,6 +3,7 @@ import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
+import 'package:skylight/ui/core/widgets/sky_widgets.dart';
 
 void main() {
   setUpAll(SkyTime.ensureInitialized);
@@ -84,6 +85,17 @@ void main() {
         );
         expect(summerPht.hour, 15);
         expect(summerPht.minute, 5);
+
+        // Regression: 11:23 AM PHT (03:23 UTC) -> next Geyser is 12:05 PM PHT (NOT 4:05 AM UTC)
+        final elevenTwentyThreePhtInUtc = DateTime.utc(2026, 12, 7, 3, 23);
+        final nextGeyser = engine.nextOrActiveEvent(elevenTwentyThreePhtInUtc)!;
+        expect(nextGeyser.type, WaxEventType.geyser);
+        expect(nextGeyser.startUtc.runtimeType, DateTime);
+        expect(nextGeyser.startUtc.isUtc, isTrue);
+        expect(
+          formatSkyClockTime(nextGeyser.startUtc, const ReminderSettings()),
+          '12:05 PM',
+        );
       },
     );
   });
