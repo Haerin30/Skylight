@@ -48,7 +48,8 @@ class PlannerView extends StatelessWidget {
               _ForecastCard(forecast: forecast),
               const SizedBox(height: 20),
               SectionHeader(
-                title: 'Wishlist (${items.where((i) => !i.isPurchased).length} active)',
+                title:
+                    'Wishlist (${items.where((i) => !i.isPurchased).length} active)',
                 trailing: Text(
                   'Rate: ${wallet.dailyCandleRate} candles/day',
                   style: theme.textTheme.bodySmall?.copyWith(
@@ -97,8 +98,12 @@ class PlannerView extends StatelessWidget {
     final candlesCtrl = TextEditingController(text: '${vm.wallet.candles}');
     final heartsCtrl = TextEditingController(text: '${vm.wallet.hearts}');
     final acCtrl = TextEditingController(text: '${vm.wallet.ascendedCandles}');
-    final seasonalCtrl = TextEditingController(text: '${vm.wallet.seasonalCandles}');
-    final rateCtrl = TextEditingController(text: '${vm.wallet.dailyCandleRate}');
+    final seasonalCtrl = TextEditingController(
+      text: '${vm.wallet.seasonalCandles}',
+    );
+    final rateCtrl = TextEditingController(
+      text: '${vm.wallet.dailyCandleRate}',
+    );
 
     await showDialog<void>(
       context: context,
@@ -116,7 +121,10 @@ class PlannerView extends StatelessWidget {
               const SizedBox(height: 10),
               _NumberField(controller: seasonalCtrl, label: 'Seasonal Candles'),
               const SizedBox(height: 10),
-              _NumberField(controller: rateCtrl, label: 'Average Candles / Day (1–20)'),
+              _NumberField(
+                controller: rateCtrl,
+                label: 'Average Candles / Day (1–20)',
+              ),
             ],
           ),
         ),
@@ -128,14 +136,20 @@ class PlannerView extends StatelessWidget {
           FilledButton(
             onPressed: () {
               final next = vm.wallet.copyWith(
-                candles: (int.tryParse(candlesCtrl.text) ?? vm.wallet.candles).clamp(0, 99999),
-                hearts: (int.tryParse(heartsCtrl.text) ?? vm.wallet.hearts).clamp(0, 9999),
+                candles: (int.tryParse(candlesCtrl.text) ?? vm.wallet.candles)
+                    .clamp(0, 99999),
+                hearts: (int.tryParse(heartsCtrl.text) ?? vm.wallet.hearts)
+                    .clamp(0, 9999),
                 ascendedCandles:
-                    (int.tryParse(acCtrl.text) ?? vm.wallet.ascendedCandles).clamp(0, 9999),
+                    (int.tryParse(acCtrl.text) ?? vm.wallet.ascendedCandles)
+                        .clamp(0, 9999),
                 seasonalCandles:
-                    (int.tryParse(seasonalCtrl.text) ?? vm.wallet.seasonalCandles).clamp(0, 9999),
+                    (int.tryParse(seasonalCtrl.text) ??
+                            vm.wallet.seasonalCandles)
+                        .clamp(0, 9999),
                 dailyCandleRate:
-                    (int.tryParse(rateCtrl.text) ?? vm.wallet.dailyCandleRate).clamp(1, 20),
+                    (int.tryParse(rateCtrl.text) ?? vm.wallet.dailyCandleRate)
+                        .clamp(1, 20),
               );
               vm.updateWallet(next);
               Navigator.of(ctx).pop();
@@ -177,9 +191,8 @@ class PlannerView extends StatelessWidget {
               children: [
                 Text(
                   'Add Cosmetic / TS Goal',
-                  style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(ctx).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 14),
                 TextField(
@@ -192,23 +205,33 @@ class PlannerView extends StatelessWidget {
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
-                  children: ['Traveling Spirit', 'Days of Event', 'Constellation']
-                      .map((cat) => ChoiceChip(
-                            label: Text(cat),
-                            selected: category == cat,
-                            onSelected: (_) => setModalState(() => category = cat),
-                          ))
-                      .toList(),
+                  children:
+                      ['Traveling Spirit', 'Days of Event', 'Constellation']
+                          .map(
+                            (cat) => ChoiceChip(
+                              label: Text(cat),
+                              selected: category == cat,
+                              onSelected: (_) =>
+                                  setModalState(() => category = cat),
+                            ),
+                          )
+                          .toList(),
                 ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: _NumberField(controller: candlesCtrl, label: 'Candles'),
+                      child: _NumberField(
+                        controller: candlesCtrl,
+                        label: 'Candles',
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _NumberField(controller: heartsCtrl, label: 'Hearts'),
+                      child: _NumberField(
+                        controller: heartsCtrl,
+                        label: 'Hearts',
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -217,10 +240,7 @@ class PlannerView extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  'Deadline',
-                  style: Theme.of(ctx).textTheme.labelLarge,
-                ),
+                Text('Deadline', style: Theme.of(ctx).textTheme.labelLarge),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
@@ -228,7 +248,8 @@ class PlannerView extends StatelessWidget {
                     ChoiceChip(
                       label: const Text('None'),
                       selected: deadlineDays == null,
-                      onSelected: (_) => setModalState(() => deadlineDays = null),
+                      onSelected: (_) =>
+                          setModalState(() => deadlineDays = null),
                     ),
                     ChoiceChip(
                       label: const Text('4 days (TS)'),
@@ -256,7 +277,9 @@ class PlannerView extends StatelessWidget {
                       if (title.isEmpty) return;
                       final deadline = deadlineDays == null
                           ? null
-                          : DateTime.now().toUtc().add(Duration(days: deadlineDays!));
+                          : DateTime.now().toUtc().add(
+                              Duration(days: deadlineDays!),
+                            );
                       vm.addItem(
                         WishlistItem(
                           id: 'item_${DateTime.now().microsecondsSinceEpoch}',
@@ -455,10 +478,7 @@ class _WishlistCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: [
-          Checkbox(
-            value: item.isPurchased,
-            onChanged: (_) => onToggle(),
-          ),
+          Checkbox(value: item.isPurchased, onChanged: (_) => onToggle()),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -467,7 +487,9 @@ class _WishlistCard extends StatelessWidget {
                   item.title,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
-                    decoration: item.isPurchased ? TextDecoration.lineThrough : null,
+                    decoration: item.isPurchased
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 2),

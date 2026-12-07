@@ -10,8 +10,8 @@ class ReminderRepository {
     required StorageService storageService,
     required NotificationService notificationService,
     this._scheduler = const NotificationScheduler(),
-  })  : _storage = storageService,
-        _notifications = notificationService;
+  }) : _storage = storageService,
+       _notifications = notificationService;
 
   static const _settingsKey = 'skylight_reminder_settings_v1';
   static const _checklistKey = 'skylight_daily_checklist_v1';

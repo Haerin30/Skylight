@@ -73,21 +73,22 @@ class ReminderSettings {
   }
 
   Map<String, dynamic> toJson() => {
-        'enabledWaxEvents': enabledWaxEvents.map((e) => e.id).toList(),
-        'shardRemindersEnabled': shardRemindersEnabled,
-        'redShardsOnly': redShardsOnly,
-        'leadMinutes': leadMinutes,
-        'quietHoursEnabled': quietHoursEnabled,
-        'quietStartHour': quietStartHour,
-        'quietEndHour': quietEndHour,
-        'muteAfterDailyCap': muteAfterDailyCap,
-        'use24HourFormat': use24HourFormat,
-        'showPacificTime': showPacificTime,
-        'useDarkTheme': useDarkTheme,
-      };
+    'enabledWaxEvents': enabledWaxEvents.map((e) => e.id).toList(),
+    'shardRemindersEnabled': shardRemindersEnabled,
+    'redShardsOnly': redShardsOnly,
+    'leadMinutes': leadMinutes,
+    'quietHoursEnabled': quietHoursEnabled,
+    'quietStartHour': quietStartHour,
+    'quietEndHour': quietEndHour,
+    'muteAfterDailyCap': muteAfterDailyCap,
+    'use24HourFormat': use24HourFormat,
+    'showPacificTime': showPacificTime,
+    'useDarkTheme': useDarkTheme,
+  };
 
   factory ReminderSettings.fromJson(Map<String, dynamic> json) {
-    final rawIds = (json['enabledWaxEvents'] as List<dynamic>?)
+    final rawIds =
+        (json['enabledWaxEvents'] as List<dynamic>?)
             ?.map((e) => e.toString())
             .toSet() ??
         {'geyser', 'grandma', 'turtle'};
@@ -131,11 +132,11 @@ class DailyChecklist {
   final bool dailyQuestsDone;
 
   bool isCappedFor(WaxEventType type) => switch (type) {
-        WaxEventType.geyser => geyserVisits >= type.dailyCapVisits,
-        WaxEventType.grandma => grandmaVisits >= type.dailyCapVisits,
-        WaxEventType.turtle => turtleDone,
-        WaxEventType.dreamsSkater => skaterDone,
-      };
+    WaxEventType.geyser => geyserVisits >= type.dailyCapVisits,
+    WaxEventType.grandma => grandmaVisits >= type.dailyCapVisits,
+    WaxEventType.turtle => turtleDone,
+    WaxEventType.dreamsSkater => skaterDone,
+  };
 
   DailyChecklist copyWith({
     String? pacificDateKey,
@@ -158,14 +159,14 @@ class DailyChecklist {
   }
 
   Map<String, dynamic> toJson() => {
-        'pacificDateKey': pacificDateKey,
-        'geyserVisits': geyserVisits,
-        'grandmaVisits': grandmaVisits,
-        'turtleDone': turtleDone,
-        'skaterDone': skaterDone,
-        'shardDone': shardDone,
-        'dailyQuestsDone': dailyQuestsDone,
-      };
+    'pacificDateKey': pacificDateKey,
+    'geyserVisits': geyserVisits,
+    'grandmaVisits': grandmaVisits,
+    'turtleDone': turtleDone,
+    'skaterDone': skaterDone,
+    'shardDone': shardDone,
+    'dailyQuestsDone': dailyQuestsDone,
+  };
 
   factory DailyChecklist.fromJson(Map<String, dynamic> json) {
     return DailyChecklist(

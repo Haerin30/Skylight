@@ -41,8 +41,12 @@ class TodayView extends StatelessWidget {
             ),
             actions: [
               IconButton(
-                tooltip: isDark ? 'Switch to Daylight' : 'Switch to Starlight Dark',
-                icon: Icon(isDark ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined),
+                tooltip: isDark
+                    ? 'Switch to Daylight'
+                    : 'Switch to Starlight Dark',
+                icon: Icon(
+                  isDark ? Icons.wb_sunny_outlined : Icons.nights_stay_outlined,
+                ),
                 onPressed: () => viewModel.updateSettings(
                   settings.copyWith(useDarkTheme: !isDark),
                 ),
@@ -75,8 +79,8 @@ class TodayView extends StatelessWidget {
                 trailing: Text(
                   'Resets 00:00 PT',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
@@ -87,13 +91,15 @@ class TodayView extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     _RoutineChip(
-                      label: 'Geyser ${checklist.geyserVisits}/${WaxEventType.geyser.dailyCapVisits}',
+                      label:
+                          'Geyser ${checklist.geyserVisits}/${WaxEventType.geyser.dailyCapVisits}',
                       done: checklist.isCappedFor(WaxEventType.geyser),
                       icon: Icons.water_drop_outlined,
                       onTap: viewModel.cycleGeyserVisits,
                     ),
                     _RoutineChip(
-                      label: 'Grandma ${checklist.grandmaVisits}/${WaxEventType.grandma.dailyCapVisits}',
+                      label:
+                          'Grandma ${checklist.grandmaVisits}/${WaxEventType.grandma.dailyCapVisits}',
                       done: checklist.isCappedFor(WaxEventType.grandma),
                       icon: Icons.local_dining_outlined,
                       onTap: viewModel.cycleGrandmaVisits,
@@ -158,7 +164,9 @@ class _NextWaxHeroCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isActive = occurrence.isActiveAt(nowUtc);
-    final reminderOn = viewModel.settings.enabledWaxEvents.contains(occurrence.type);
+    final reminderOn = viewModel.settings.enabledWaxEvents.contains(
+      occurrence.type,
+    );
     final countdown = isActive
         ? occurrence.timeRemaining(nowUtc)
         : occurrence.timeUntilStart(nowUtc);
@@ -180,7 +188,9 @@ class _NextWaxHeroCard extends StatelessWidget {
             children: [
               StatusPill(
                 label: isActive ? 'ACTIVE NOW' : 'NEXT WAX EVENT',
-                color: isActive ? SkyColors.meadowGreen : theme.colorScheme.primary,
+                color: isActive
+                    ? SkyColors.meadowGreen
+                    : theme.colorScheme.primary,
                 icon: isActive ? Icons.bolt : Icons.schedule,
               ),
               const SizedBox(width: 8),
@@ -311,7 +321,9 @@ class _TodayShardBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
-              shard.hasShard ? Icons.auto_awesome_mosaic_rounded : Icons.cloud_done_outlined,
+              shard.hasShard
+                  ? Icons.auto_awesome_mosaic_rounded
+                  : Icons.cloud_done_outlined,
               color: accent,
             ),
           ),
@@ -346,8 +358,12 @@ class _TodayShardBanner extends StatelessWidget {
                 Text(
                   timingLine,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: activeWindow != null ? accent : theme.colorScheme.onSurface,
-                    fontWeight: activeWindow != null ? FontWeight.w600 : FontWeight.w500,
+                    color: activeWindow != null
+                        ? accent
+                        : theme.colorScheme.onSurface,
+                    fontWeight: activeWindow != null
+                        ? FontWeight.w600
+                        : FontWeight.w500,
                   ),
                 ),
               ],
@@ -386,7 +402,9 @@ class _RoutineChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: done
               ? activeColor.withValues(alpha: 0.18)
-              : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+              : theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.35,
+                ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: done ? activeColor : theme.colorScheme.outlineVariant,

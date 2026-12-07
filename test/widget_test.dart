@@ -11,7 +11,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('SkyLight renders all 4 tabs and Settings cleanly', (tester) async {
+  testWidgets('SkyLight renders all 4 tabs and Settings cleanly', (
+    tester,
+  ) async {
     await tester.pumpWidget(const SkyLightApp(enableLiveTicker: false));
     await tester.pumpAndSettle();
 

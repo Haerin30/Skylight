@@ -31,7 +31,9 @@ class SettingsView extends StatelessWidget {
                   children: [
                     SwitchListTile(
                       title: const Text('Starlight Dark Theme'),
-                      subtitle: const Text('Twilight indigo & candle gold palette'),
+                      subtitle: const Text(
+                        'Twilight indigo & candle gold palette',
+                      ),
                       value: s.useDarkTheme,
                       onChanged: (v) =>
                           viewModel.updateSettings(s.copyWith(useDarkTheme: v)),
@@ -39,17 +41,21 @@ class SettingsView extends StatelessWidget {
                     const Divider(height: 1),
                     SwitchListTile(
                       title: const Text('Show Sky Pacific Time (PT)'),
-                      subtitle: const Text('Display America/Los_Angeles instead of local clock'),
+                      subtitle: const Text(
+                        'Display America/Los_Angeles instead of local clock',
+                      ),
                       value: s.showPacificTime,
-                      onChanged: (v) =>
-                          viewModel.updateSettings(s.copyWith(showPacificTime: v)),
+                      onChanged: (v) => viewModel.updateSettings(
+                        s.copyWith(showPacificTime: v),
+                      ),
                     ),
                     const Divider(height: 1),
                     SwitchListTile(
                       title: const Text('24-Hour Clock'),
                       value: s.use24HourFormat,
-                      onChanged: (v) =>
-                          viewModel.updateSettings(s.copyWith(use24HourFormat: v)),
+                      onChanged: (v) => viewModel.updateSettings(
+                        s.copyWith(use24HourFormat: v),
+                      ),
                     ),
                   ],
                 ),
@@ -84,7 +90,8 @@ class SettingsView extends StatelessWidget {
                         const SizedBox(width: 10),
                         FilledButton.tonal(
                           onPressed: () async {
-                            final granted = await viewModel.requestPermissions();
+                            final granted = await viewModel
+                                .requestPermissions();
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
@@ -112,7 +119,9 @@ class SettingsView extends StatelessWidget {
                       spacing: 8,
                       children: [0, 5, 10, 15].map((mins) {
                         return ChoiceChip(
-                          label: Text(mins == 0 ? 'At start' : '$mins min before'),
+                          label: Text(
+                            mins == 0 ? 'At start' : '$mins min before',
+                          ),
                           selected: s.leadMinutes == mins,
                           onSelected: (_) => viewModel.updateSettings(
                             s.copyWith(leadMinutes: mins),
@@ -130,7 +139,9 @@ class SettingsView extends StatelessWidget {
                   children: [
                     SwitchListTile(
                       title: const Text('Mute After Daily Cap'),
-                      subtitle: const Text('Stop alerting once marked done on Today checklist'),
+                      subtitle: const Text(
+                        'Stop alerting once marked done on Today checklist',
+                      ),
                       value: s.muteAfterDailyCap,
                       onChanged: (v) => viewModel.updateSettings(
                         s.copyWith(muteAfterDailyCap: v),
@@ -160,7 +171,9 @@ class SettingsView extends StatelessWidget {
                       const Divider(height: 1),
                       SwitchListTile(
                         title: const Text('Red Shards Only'),
-                        subtitle: const Text('Only alert for Ascended Candle (Red) shards'),
+                        subtitle: const Text(
+                          'Only alert for Ascended Candle (Red) shards',
+                        ),
                         value: s.redShardsOnly,
                         onChanged: (v) => viewModel.updateSettings(
                           s.copyWith(redShardsOnly: v),

@@ -11,17 +11,21 @@ class ResetCountdownEngine {
   /// Computes Daily Reset, Eye of Eden Reset, and Traveling Spirit countdowns.
   List<MajorEventInfo> majorEventsAt(DateTime nowUtc) {
     final utcNow = nowUtc.toUtc();
-    return [
-      _dailyReset(utcNow),
-      _edenReset(utcNow),
-      _travelingSpirit(utcNow),
-    ];
+    return [_dailyReset(utcNow), _edenReset(utcNow), _travelingSpirit(utcNow)];
   }
 
   MajorEventInfo _dailyReset(DateTime utcNow) {
     final pt = SkyTime.toPacific(utcNow);
-    final nextDay = DateTime.utc(pt.year, pt.month, pt.day).add(const Duration(days: 1));
-    final nextResetUtc = SkyTime.pacificToUtc(nextDay.year, nextDay.month, nextDay.day);
+    final nextDay = DateTime.utc(
+      pt.year,
+      pt.month,
+      pt.day,
+    ).add(const Duration(days: 1));
+    final nextResetUtc = SkyTime.pacificToUtc(
+      nextDay.year,
+      nextDay.month,
+      nextDay.day,
+    );
 
     return MajorEventInfo(
       id: 'daily_reset',
@@ -38,8 +42,14 @@ class ResetCountdownEngine {
     final pt = SkyTime.toPacific(utcNow);
     // Eden resets every Sunday at 00:00 PT.
     // Dart weekday: Mon=1 .. Sat=6, Sun=7.
-    final daysUntilSunday = pt.weekday == DateTime.sunday ? 7 : (DateTime.sunday - pt.weekday);
-    final nextSunday = DateTime.utc(pt.year, pt.month, pt.day).add(Duration(days: daysUntilSunday));
+    final daysUntilSunday = pt.weekday == DateTime.sunday
+        ? 7
+        : (DateTime.sunday - pt.weekday);
+    final nextSunday = DateTime.utc(
+      pt.year,
+      pt.month,
+      pt.day,
+    ).add(Duration(days: daysUntilSunday));
     final nextEdenUtc = SkyTime.pacificToUtc(
       nextSunday.year,
       nextSunday.month,
@@ -69,8 +79,11 @@ class ResetCountdownEngine {
 
     DateTime cycleStartFor(int idx) {
       final ptAnchor = SkyTime.toPacific(anchor);
-      final date = DateTime.utc(ptAnchor.year, ptAnchor.month, ptAnchor.day)
-          .add(Duration(days: idx * cycleDays));
+      final date = DateTime.utc(
+        ptAnchor.year,
+        ptAnchor.month,
+        ptAnchor.day,
+      ).add(Duration(days: idx * cycleDays));
       return SkyTime.pacificToUtc(date.year, date.month, date.day);
     }
 

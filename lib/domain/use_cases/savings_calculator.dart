@@ -24,27 +24,37 @@ class SavingsCalculator {
       totalSeasonal += item.seasonalCost;
 
       final d = item.deadlineUtc;
-      if (d != null && (earliestDeadline == null || d.isBefore(earliestDeadline))) {
+      if (d != null &&
+          (earliestDeadline == null || d.isBefore(earliestDeadline))) {
         earliestDeadline = d;
       }
     }
 
-    final missingCandles = (totalCandles - wallet.candles).clamp(0, totalCandles);
+    final missingCandles = (totalCandles - wallet.candles).clamp(
+      0,
+      totalCandles,
+    );
     final missingHearts = (totalHearts - wallet.hearts).clamp(0, totalHearts);
-    final missingAscended =
-        (totalAscended - wallet.ascendedCandles).clamp(0, totalAscended);
-    final missingSeasonal =
-        (totalSeasonal - wallet.seasonalCandles).clamp(0, totalSeasonal);
+    final missingAscended = (totalAscended - wallet.ascendedCandles).clamp(
+      0,
+      totalAscended,
+    );
+    final missingSeasonal = (totalSeasonal - wallet.seasonalCandles).clamp(
+      0,
+      totalSeasonal,
+    );
 
     final dailyRate = wallet.dailyCandleRate.clamp(1, 25);
-    final daysToFarm =
-        missingCandles == 0 ? 0 : (missingCandles / dailyRate).ceil();
+    final daysToFarm = missingCandles == 0
+        ? 0
+        : (missingCandles / dailyRate).ceil();
 
     double? requiredDaily;
     AffordabilityStatus status;
     String summary;
 
-    final allCovered = missingCandles == 0 &&
+    final allCovered =
+        missingCandles == 0 &&
         missingHearts == 0 &&
         missingAscended == 0 &&
         missingSeasonal == 0;
@@ -56,9 +66,12 @@ class SavingsCalculator {
       status = AffordabilityStatus.affordable;
       summary = 'You already have enough currency for every active item!';
     } else if (earliestDeadline != null && missingCandles > 0) {
-      final remainingHours =
-          earliestDeadline.difference(nowUtc.toUtc()).inHours;
-      final remainingDays = remainingHours <= 0 ? 1 : (remainingHours / 24).ceil();
+      final remainingHours = earliestDeadline
+          .difference(nowUtc.toUtc())
+          .inHours;
+      final remainingDays = remainingHours <= 0
+          ? 1
+          : (remainingHours / 24).ceil();
       requiredDaily = missingCandles / remainingDays;
 
       if (requiredDaily <= dailyRate) {

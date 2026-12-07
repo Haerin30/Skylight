@@ -1,10 +1,6 @@
 /// Realms of Sky: Children of the Light used across wax events and shards.
 enum SkyRealm {
-  isleOfDawn(
-    name: 'Isle of Dawn',
-    shortName: 'Isle',
-    accentHex: 0xFFE6C88C,
-  ),
+  isleOfDawn(name: 'Isle of Dawn', shortName: 'Isle', accentHex: 0xFFE6C88C),
   daylightPrairie(
     name: 'Daylight Prairie',
     shortName: 'Prairie',
@@ -30,11 +26,7 @@ enum SkyRealm {
     shortName: 'Vault',
     accentHex: 0xFFA68BF5,
   ),
-  eyeOfEden(
-    name: 'Eye of Eden',
-    shortName: 'Eden',
-    accentHex: 0xFFE85D75,
-  );
+  eyeOfEden(name: 'Eye of Eden', shortName: 'Eden', accentHex: 0xFFE85D75);
 
   const SkyRealm({
     required this.name,

@@ -140,7 +140,10 @@ class ChevronCalculator {
   }) {
     var wax = waxRequiredForCandles(startingCandles);
     for (final preset in presets) {
-      final count = (presetCounts[preset.id] ?? 0).clamp(0, preset.maxDailyCount);
+      final count = (presetCounts[preset.id] ?? 0).clamp(
+        0,
+        preset.maxDailyCount,
+      );
       wax += count * preset.waxAmount;
     }
     return wax;
@@ -159,18 +162,24 @@ class ChevronCalculator {
       var left = needed;
       final grandmaRuns = (left ~/ 500).clamp(0, 2);
       if (grandmaRuns > 0) {
-        suggestions.add("Grandma's Dinner ×$grandmaRuns (~${grandmaRuns * 500} wax)");
+        suggestions.add(
+          "Grandma's Dinner ×$grandmaRuns (~${grandmaRuns * 500} wax)",
+        );
         left -= grandmaRuns * 500;
       }
       if (left >= 250) {
         final geyserRuns = ((left / 250).ceil()).clamp(0, 4);
         if (geyserRuns > 0) {
-          suggestions.add('Polluted Geyser ×$geyserRuns (~${geyserRuns * 250} wax)');
+          suggestions.add(
+            'Polluted Geyser ×$geyserRuns (~${geyserRuns * 250} wax)',
+          );
           left -= geyserRuns * 250;
         }
       }
       if (left > 0) {
-        suggestions.add('Sunset Turtle + Treasure Cakes (~$left wax remaining)');
+        suggestions.add(
+          'Sunset Turtle + Treasure Cakes (~$left wax remaining)',
+        );
       }
     }
 

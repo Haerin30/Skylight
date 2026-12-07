@@ -14,7 +14,9 @@ class WaxScheduleEngine {
   }) {
     final utcNow = nowUtc.toUtc();
     final endHorizonUtc = utcNow.add(horizon);
-    final ptStart = SkyTime.toPacific(utcNow.subtract(const Duration(hours: 1)));
+    final ptStart = SkyTime.toPacific(
+      utcNow.subtract(const Duration(hours: 1)),
+    );
 
     // Anchor cleanly on the Pacific hour boundary before now.
     var cursorPt = tz.TZDateTime(
@@ -101,11 +103,7 @@ class WaxScheduleEngine {
     final endUtc = startUtc.add(type.duration);
     if (endUtc.isAfter(nowUtc) && !startUtc.isAfter(endHorizonUtc)) {
       target.add(
-        WaxEventOccurrence(
-          type: type,
-          startUtc: startUtc,
-          endUtc: endUtc,
-        ),
+        WaxEventOccurrence(type: type, startUtc: startUtc, endUtc: endUtc),
       );
     }
   }

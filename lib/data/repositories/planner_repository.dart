@@ -4,7 +4,7 @@ import 'package:skylight/domain/models/planner_models.dart';
 /// Repository managing the player's currency wallet and cosmetic/TS wishlists.
 class PlannerRepository {
   PlannerRepository({required StorageService storageService})
-      : _storage = storageService;
+    : _storage = storageService;
 
   static const _walletKey = 'skylight_wallet_v1';
   static const _wishlistKey = 'skylight_wishlist_v1';

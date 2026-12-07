@@ -7,26 +7,27 @@ import 'package:timezone/timezone.dart' as tz;
 /// Wraps [FlutterLocalNotificationsPlugin] for scheduling SkyLight reminders.
 class NotificationService {
   NotificationService({FlutterLocalNotificationsPlugin? plugin})
-      : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
+    : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
 
   static const AndroidNotificationDetails _androidDetails =
       AndroidNotificationDetails(
-    'skylight_events',
-    'SkyLight Event Reminders',
-    channelDescription: 'Wax events, Shard Eruptions, and Sky reset alerts.',
-    importance: Importance.high,
-    priority: Priority.high,
-  );
+        'skylight_events',
+        'SkyLight Event Reminders',
+        channelDescription:
+            'Wax events, Shard Eruptions, and Sky reset alerts.',
+        importance: Importance.high,
+        priority: Priority.high,
+      );
 
   static const DarwinNotificationDetails _darwinDetails =
       DarwinNotificationDetails(
-    presentAlert: true,
-    presentBadge: true,
-    presentSound: true,
-  );
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      );
 
   static const NotificationDetails _details = NotificationDetails(
     android: _androidDetails,
@@ -74,13 +75,17 @@ class NotificationService {
 
     try {
       if (defaultTargetPlatform == TargetPlatform.android) {
-        final android = _plugin.resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+        final android = _plugin
+            .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin
+            >();
         return await android?.requestNotificationsPermission() ?? false;
       }
       if (defaultTargetPlatform == TargetPlatform.iOS) {
-        final ios = _plugin.resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>();
+        final ios = _plugin
+            .resolvePlatformSpecificImplementation<
+              IOSFlutterLocalNotificationsPlugin
+            >();
         return await ios?.requestPermissions(
               alert: true,
               badge: true,

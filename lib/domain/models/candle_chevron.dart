@@ -18,18 +18,19 @@ class ChevronStatus {
   final int waxForNextCandle;
   final int totalWaxFor20Candles;
 
-  double get progressToNextCandle =>
-      waxForNextCandle == 0 ? 1.0 : (waxIntoCurrentCandle / waxForNextCandle).clamp(0.0, 1.0);
+  double get progressToNextCandle => waxForNextCandle == 0
+      ? 1.0
+      : (waxIntoCurrentCandle / waxForNextCandle).clamp(0.0, 1.0);
 
   int get waxRemainingForNextCandle =>
       (waxForNextCandle - waxIntoCurrentCandle).clamp(0, waxForNextCandle);
 
   String get chevronLabel => switch (chevronsRemaining) {
-        3 => '3 Chevrons (Fastest)',
-        2 => '2 Chevrons (Fast)',
-        1 => '1 Chevron (Moderate)',
-        _ => 'Gray Candle (Slow)',
-      };
+    3 => '3 Chevrons (Fastest)',
+    2 => '2 Chevrons (Fast)',
+    1 => '1 Chevron (Moderate)',
+    _ => 'Gray Candle (Slow)',
+  };
 }
 
 /// Quick wax activity preset used in the Candle Calculator.

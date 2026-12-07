@@ -33,10 +33,7 @@ class CalculatorView extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
-              _ChevronSummaryCard(
-                status: status,
-                addedWax: viewModel.addedWax,
-              ),
+              _ChevronSummaryCard(status: status, addedWax: viewModel.addedWax),
               const SizedBox(height: 16),
               SkyCard(
                 child: Column(
@@ -182,7 +179,10 @@ class CalculatorView extends StatelessWidget {
                             IconButton.outlined(
                               visualDensity: VisualDensity.compact,
                               onPressed: count > 0
-                                  ? () => viewModel.updatePresetCount(preset.id, -1)
+                                  ? () => viewModel.updatePresetCount(
+                                      preset.id,
+                                      -1,
+                                    )
                                   : null,
                               icon: const Icon(Icons.remove, size: 16),
                             ),
@@ -199,7 +199,10 @@ class CalculatorView extends StatelessWidget {
                             IconButton.filledTonal(
                               visualDensity: VisualDensity.compact,
                               onPressed: count < preset.maxDailyCount
-                                  ? () => viewModel.updatePresetCount(preset.id, 1)
+                                  ? () => viewModel.updatePresetCount(
+                                      preset.id,
+                                      1,
+                                    )
                                   : null,
                               icon: const Icon(Icons.add, size: 16),
                             ),
@@ -219,10 +222,7 @@ class CalculatorView extends StatelessWidget {
 }
 
 class _ChevronSummaryCard extends StatelessWidget {
-  const _ChevronSummaryCard({
-    required this.status,
-    required this.addedWax,
-  });
+  const _ChevronSummaryCard({required this.status, required this.addedWax});
 
   final ChevronStatus status;
   final int addedWax;
@@ -291,7 +291,9 @@ class _ChevronSummaryCard extends StatelessWidget {
                         size: 24,
                         color: lit
                             ? theme.colorScheme.primary
-                            : theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.25),
+                            : theme.colorScheme.onSurfaceVariant.withValues(
+                                alpha: 0.25,
+                              ),
                       );
                     }),
                   ),

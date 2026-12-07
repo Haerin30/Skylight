@@ -57,7 +57,10 @@ class _EventsViewState extends State<EventsView> {
                       ButtonSegment(
                         value: _EventsSection.wax,
                         label: Text('Wax (24h)'),
-                        icon: Icon(Icons.local_fire_department_outlined, size: 18),
+                        icon: Icon(
+                          Icons.local_fire_department_outlined,
+                          size: 18,
+                        ),
                       ),
                       ButtonSegment(
                         value: _EventsSection.shards,
@@ -110,7 +113,9 @@ class _WaxTimelineList extends StatelessWidget {
       itemBuilder: (context, index) {
         final occ = events[index];
         final active = occ.isActiveAt(now);
-        final bellEnabled = viewModel.settings.enabledWaxEvents.contains(occ.type);
+        final bellEnabled = viewModel.settings.enabledWaxEvents.contains(
+          occ.type,
+        );
         final capped = viewModel.checklist.isCappedFor(occ.type);
 
         return SkyCard(
@@ -175,7 +180,9 @@ class _WaxTimelineList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: bellEnabled ? 'Mute ${occ.type.shortTitle}' : 'Notify ${occ.type.shortTitle}',
+                tooltip: bellEnabled
+                    ? 'Mute ${occ.type.shortTitle}'
+                    : 'Notify ${occ.type.shortTitle}',
                 icon: Icon(
                   bellEnabled
                       ? Icons.notifications_active_rounded
@@ -219,7 +226,9 @@ class _ShardForecastList extends StatelessWidget {
         final dateLabel = DateFormat('EEE, MMM d').format(day.pacificDate);
 
         return SkyCard(
-          borderColor: isToday && day.hasShard ? accent.withValues(alpha: 0.6) : null,
+          borderColor: isToday && day.hasShard
+              ? accent.withValues(alpha: 0.6)
+              : null,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -233,7 +242,9 @@ class _ShardForecastList extends StatelessWidget {
                   ),
                   const Spacer(),
                   StatusPill(
-                    label: day.hasShard ? day.color!.shortLabel.toUpperCase() : 'NO SHARD',
+                    label: day.hasShard
+                        ? day.color!.shortLabel.toUpperCase()
+                        : 'NO SHARD',
                     color: accent,
                   ),
                 ],
@@ -276,10 +287,13 @@ class _ShardForecastList extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: active
                             ? accent.withValues(alpha: 0.2)
-                            : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                            : theme.colorScheme.surfaceContainerHighest
+                                  .withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: active ? accent : theme.colorScheme.outlineVariant,
+                          color: active
+                              ? accent
+                              : theme.colorScheme.outlineVariant,
                         ),
                       ),
                       child: Text(
@@ -287,12 +301,14 @@ class _ShardForecastList extends StatelessWidget {
                         '${formatSkyClockTime(window.endUtc, viewModel.settings)}',
                         style: theme.textTheme.labelSmall?.copyWith(
                           decoration: ended ? TextDecoration.lineThrough : null,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                          fontWeight: active
+                              ? FontWeight.w700
+                              : FontWeight.w500,
                           color: active
                               ? accent
                               : (ended
-                                  ? theme.colorScheme.onSurfaceVariant
-                                  : theme.colorScheme.onSurface),
+                                    ? theme.colorScheme.onSurfaceVariant
+                                    : theme.colorScheme.onSurface),
                         ),
                       ),
                     );
@@ -329,8 +345,10 @@ class _MajorResetsList extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
         ...viewModel.majorEvents.map((event) {
-          final targetFormatted =
-              formatSkyClockTime(event.targetUtc, viewModel.settings);
+          final targetFormatted = formatSkyClockTime(
+            event.targetUtc,
+            viewModel.settings,
+          );
           final targetDate = DateFormat('EEE, MMM d').format(
             viewModel.settings.showPacificTime
                 ? SkyTime.toPacific(event.targetUtc)
@@ -352,7 +370,9 @@ class _MajorResetsList extends StatelessWidget {
                       ),
                       const Spacer(),
                       StatusPill(
-                        label: event.isActive ? 'ACTIVE' : event.statusLabel.toUpperCase(),
+                        label: event.isActive
+                            ? 'ACTIVE'
+                            : event.statusLabel.toUpperCase(),
                         color: event.isActive
                             ? SkyColors.meadowGreen
                             : theme.colorScheme.primary,

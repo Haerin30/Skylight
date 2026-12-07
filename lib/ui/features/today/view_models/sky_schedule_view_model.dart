@@ -20,11 +20,13 @@ class SkyScheduleViewModel extends ChangeNotifier {
     this._resetEngine = const ResetCountdownEngine(),
     DateTime Function()? clock,
     bool enableTicker = true,
-  })  : _reminderRepo = reminderRepository,
-        _clock = clock ?? (() => DateTime.now().toUtc()) {
+  }) : _reminderRepo = reminderRepository,
+       _clock = clock ?? (() => DateTime.now().toUtc()) {
     SkyTime.ensureInitialized();
     _nowUtc = _clock();
-    _checklist = DailyChecklist(pacificDateKey: SkyTime.pacificDateKey(_nowUtc));
+    _checklist = DailyChecklist(
+      pacificDateKey: SkyTime.pacificDateKey(_nowUtc),
+    );
     _recomputeSchedules();
 
     if (enableTicker) {
@@ -79,7 +81,8 @@ class SkyScheduleViewModel extends ChangeNotifier {
     final currentKey = SkyTime.pacificDateKey(_nowUtc);
 
     // Refresh schedules whenever an event finishes or a new Pacific day begins.
-    final needsRefresh = currentKey != _lastComputedDateKey ||
+    final needsRefresh =
+        currentKey != _lastComputedDateKey ||
         (_upcomingWax.isNotEmpty && _upcomingWax.first.hasEndedAt(_nowUtc));
 
     if (currentKey != _checklist.pacificDateKey) {
@@ -120,25 +123,35 @@ class SkyScheduleViewModel extends ChangeNotifier {
   }
 
   Future<void> cycleGeyserVisits() async {
-    final nextVisits = (_checklist.geyserVisits + 1) % (WaxEventType.geyser.dailyCapVisits + 1);
+    final nextVisits =
+        (_checklist.geyserVisits + 1) %
+        (WaxEventType.geyser.dailyCapVisits + 1);
     await _updateChecklist(_checklist.copyWith(geyserVisits: nextVisits));
   }
 
   Future<void> cycleGrandmaVisits() async {
-    final nextVisits = (_checklist.grandmaVisits + 1) % (WaxEventType.grandma.dailyCapVisits + 1);
+    final nextVisits =
+        (_checklist.grandmaVisits + 1) %
+        (WaxEventType.grandma.dailyCapVisits + 1);
     await _updateChecklist(_checklist.copyWith(grandmaVisits: nextVisits));
   }
 
   Future<void> toggleTurtleDone() async {
-    await _updateChecklist(_checklist.copyWith(turtleDone: !_checklist.turtleDone));
+    await _updateChecklist(
+      _checklist.copyWith(turtleDone: !_checklist.turtleDone),
+    );
   }
 
   Future<void> toggleSkaterDone() async {
-    await _updateChecklist(_checklist.copyWith(skaterDone: !_checklist.skaterDone));
+    await _updateChecklist(
+      _checklist.copyWith(skaterDone: !_checklist.skaterDone),
+    );
   }
 
   Future<void> toggleShardDone() async {
-    await _updateChecklist(_checklist.copyWith(shardDone: !_checklist.shardDone));
+    await _updateChecklist(
+      _checklist.copyWith(shardDone: !_checklist.shardDone),
+    );
   }
 
   Future<void> toggleDailyQuestsDone() async {

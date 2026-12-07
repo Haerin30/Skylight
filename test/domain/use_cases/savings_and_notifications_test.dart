@@ -17,7 +17,11 @@ void main() {
     test('reports affordable when wallet covers all unpurchased items', () {
       final now = DateTime.utc(2026, 12, 7);
       final result = calc.evaluate(
-        wallet: const CurrencyWallet(candles: 100, hearts: 20, ascendedCandles: 5),
+        wallet: const CurrencyWallet(
+          candles: 100,
+          hearts: 20,
+          ascendedCandles: 5,
+        ),
         items: const [
           WishlistItem(
             id: '1',
@@ -66,9 +70,13 @@ void main() {
       final nowUtc = SkyTime.pacificToUtc(2026, 12, 7, 12, 0);
       final events = engine.majorEventsAt(nowUtc);
 
-      final daily = events.firstWhere((e) => e.type == MajorEventType.dailyReset);
+      final daily = events.firstWhere(
+        (e) => e.type == MajorEventType.dailyReset,
+      );
       final eden = events.firstWhere((e) => e.type == MajorEventType.edenReset);
-      final ts = events.firstWhere((e) => e.type == MajorEventType.travelingSpirit);
+      final ts = events.firstWhere(
+        (e) => e.type == MajorEventType.travelingSpirit,
+      );
 
       expect(daily.targetUtc, SkyTime.pacificToUtc(2026, 12, 8, 0, 0));
       // Next Sunday after Monday Dec 7 is Sunday Dec 13 at 00:00 PT
@@ -97,7 +105,8 @@ void main() {
 
       final checklist = DailyChecklist(
         pacificDateKey: todayKey,
-        geyserVisits: WaxEventType.geyser.dailyCapVisits, // Geyser capped today!
+        geyserVisits:
+            WaxEventType.geyser.dailyCapVisits, // Geyser capped today!
       );
 
       final queue = scheduler.buildQueue(
@@ -107,12 +116,17 @@ void main() {
         horizon: const Duration(hours: 24),
       );
 
-      expect(queue.length, lessThanOrEqualTo(NotificationScheduler.maxQueuedAlerts));
+      expect(
+        queue.length,
+        lessThanOrEqualTo(NotificationScheduler.maxQueuedAlerts),
+      );
       // No Geyser alerts should be queued for today's Pacific date.
       final todaysGeyserAlerts = queue.where(
         (a) =>
             a.payload == 'wax:geyser' &&
-            SkyTime.pacificDateKey(a.fireAtUtc.add(const Duration(minutes: 5))) ==
+            SkyTime.pacificDateKey(
+                  a.fireAtUtc.add(const Duration(minutes: 5)),
+                ) ==
                 todayKey,
       );
       expect(todaysGeyserAlerts, isEmpty);

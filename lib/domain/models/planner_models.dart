@@ -42,12 +42,12 @@ class CurrencyWallet {
   }
 
   Map<String, dynamic> toJson() => {
-        'candles': candles,
-        'hearts': hearts,
-        'ascendedCandles': ascendedCandles,
-        'seasonalCandles': seasonalCandles,
-        'dailyCandleRate': dailyCandleRate,
-      };
+    'candles': candles,
+    'hearts': hearts,
+    'ascendedCandles': ascendedCandles,
+    'seasonalCandles': seasonalCandles,
+    'dailyCandleRate': dailyCandleRate,
+  };
 
   factory CurrencyWallet.fromJson(Map<String, dynamic> json) {
     return CurrencyWallet(
@@ -110,16 +110,16 @@ class WishlistItem {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'title': title,
-        'category': category,
-        'candlesCost': candlesCost,
-        'heartsCost': heartsCost,
-        'ascendedCost': ascendedCost,
-        'seasonalCost': seasonalCost,
-        'deadlineUtc': deadlineUtc?.toIso8601String(),
-        'isPurchased': isPurchased,
-      };
+    'id': id,
+    'title': title,
+    'category': category,
+    'candlesCost': candlesCost,
+    'heartsCost': heartsCost,
+    'ascendedCost': ascendedCost,
+    'seasonalCost': seasonalCost,
+    'deadlineUtc': deadlineUtc?.toIso8601String(),
+    'isPurchased': isPurchased,
+  };
 
   factory WishlistItem.fromJson(Map<String, dynamic> json) {
     final deadlineStr = json['deadlineUtc'] as String?;
@@ -131,19 +131,16 @@ class WishlistItem {
       heartsCost: (json['heartsCost'] as num?)?.toInt() ?? 0,
       ascendedCost: (json['ascendedCost'] as num?)?.toInt() ?? 0,
       seasonalCost: (json['seasonalCost'] as num?)?.toInt() ?? 0,
-      deadlineUtc: deadlineStr != null ? DateTime.tryParse(deadlineStr)?.toUtc() : null,
+      deadlineUtc: deadlineStr != null
+          ? DateTime.tryParse(deadlineStr)?.toUtc()
+          : null,
       isPurchased: json['isPurchased'] as bool? ?? false,
     );
   }
 }
 
 /// High-level affordability status for the player's active wishlist.
-enum AffordabilityStatus {
-  affordable,
-  onTrack,
-  tight,
-  short,
-}
+enum AffordabilityStatus { affordable, onTrack, tight, short }
 
 /// Computed summary of whether the player can afford their unpurchased wishlist.
 class AffordabilityForecast {

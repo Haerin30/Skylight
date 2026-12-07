@@ -23,11 +23,8 @@ class PlannerViewModel extends ChangeNotifier {
   List<WishlistItem> get items => List.unmodifiable(_items);
   bool get isLoaded => _isLoaded;
 
-  AffordabilityForecast get forecast => _calculator.evaluate(
-        wallet: _wallet,
-        items: _items,
-        nowUtc: _clock(),
-      );
+  AffordabilityForecast get forecast =>
+      _calculator.evaluate(wallet: _wallet, items: _items, nowUtc: _clock());
 
   Future<void> load() async {
     _wallet = await _repository.loadWallet();

@@ -46,10 +46,7 @@ class SkyCard extends StatelessWidget {
         decoration: gradient != null
             ? BoxDecoration(gradient: gradient, borderRadius: radius)
             : null,
-        child: Padding(
-          padding: padding,
-          child: child,
-        ),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -57,11 +54,7 @@ class SkyCard extends StatelessWidget {
 
 /// Compact section title with optional trailing widget.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const SectionHeader({super.key, required this.title, this.trailing});
 
   final String title;
   final Widget? trailing;
@@ -159,11 +152,7 @@ class StatusPill extends StatelessWidget {
 
 /// Tabular countdown text so digits do not jitter every second.
 class TabularCountdownText extends StatelessWidget {
-  const TabularCountdownText(
-    this.text, {
-    super.key,
-    this.style,
-  });
+  const TabularCountdownText(this.text, {super.key, this.style});
 
   final String text;
   final TextStyle? style;

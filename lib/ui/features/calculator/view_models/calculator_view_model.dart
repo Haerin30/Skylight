@@ -4,9 +4,7 @@ import 'package:skylight/domain/use_cases/chevron_calculator.dart';
 
 /// ViewModel for the Sky: COTL Candle & Chevron calculator tab.
 class CalculatorViewModel extends ChangeNotifier {
-  CalculatorViewModel({
-    this._calculator = const ChevronCalculator(),
-  });
+  CalculatorViewModel({this._calculator = const ChevronCalculator()});
 
   final ChevronCalculator _calculator;
 
@@ -25,9 +23,9 @@ class CalculatorViewModel extends ChangeNotifier {
   int countForPreset(String id) => _presetCounts[id] ?? 0;
 
   int get plannedWax => _calculator.simulateTotalWax(
-        startingCandles: _startingCandles,
-        presetCounts: _presetCounts,
-      );
+    startingCandles: _startingCandles,
+    presetCounts: _presetCounts,
+  );
 
   int get startingWax => _calculator.waxRequiredForCandles(_startingCandles);
 
@@ -36,9 +34,9 @@ class CalculatorViewModel extends ChangeNotifier {
   ChevronStatus get projectedStatus => _calculator.statusFromWax(plannedWax);
 
   CandleTargetResult get targetResult => _calculator.solveTarget(
-        currentWax: plannedWax,
-        targetCandles: _targetCandles,
-      );
+    currentWax: plannedWax,
+    targetCandles: _targetCandles,
+  );
 
   void setStartingCandles(int value) {
     final clamped = value.clamp(0, 20);
@@ -55,7 +53,9 @@ class CalculatorViewModel extends ChangeNotifier {
   }
 
   void updatePresetCount(String presetId, int delta) {
-    final preset = ChevronCalculator.presets.firstWhere((p) => p.id == presetId);
+    final preset = ChevronCalculator.presets.firstWhere(
+      (p) => p.id == presetId,
+    );
     final current = _presetCounts[presetId] ?? 0;
     final next = (current + delta).clamp(0, preset.maxDailyCount);
     if (next == current) return;

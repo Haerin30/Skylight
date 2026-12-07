@@ -21,10 +21,7 @@ void main() {
 
 /// Root widget for the SkyLight companion app.
 class SkyLightApp extends StatefulWidget {
-  const SkyLightApp({
-    super.key,
-    this.enableLiveTicker = true,
-  });
+  const SkyLightApp({super.key, this.enableLiveTicker = true});
 
   final bool enableLiveTicker;
 

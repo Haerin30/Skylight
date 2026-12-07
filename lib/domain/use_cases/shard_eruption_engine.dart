@@ -153,15 +153,13 @@ class ShardEruptionEngine {
     final spec = _specForDay(day);
 
     if (spec.noShardWeekdays.contains(ptMidnight.weekday)) {
-      return ShardDayInfo(
-        pacificDate: pacificDate,
-        hasShard: false,
-      );
+      return ShardDayInfo(pacificDate: pacificDate, hasShard: false);
     }
 
     final windows = <ShardWindow>[];
     for (var i = 0; i < spec.windowCount; i++) {
-      final offsetMinutes = spec.firstOffsetMinutes + (i * spec.intervalHours * 60);
+      final offsetMinutes =
+          spec.firstOffsetMinutes + (i * spec.intervalHours * 60);
       final landUtc = midnightUtc.add(Duration(minutes: offsetMinutes));
       final tremorUtc = landUtc.subtract(tremorLead);
       final endUtc = landUtc.add(Duration(minutes: spec.durationMinutes));
