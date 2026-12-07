@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
@@ -62,5 +63,28 @@ void main() {
         isFalse,
       );
     });
+
+    test(
+      'converts Sky schedules accurately to Philippine Time (PHT, UTC+8)',
+      () {
+        // PST winter: 00:05 PST -> 16:05 (4:05 PM) PHT
+        final winterGeyserUtc = SkyTime.pacificToUtc(2026, 12, 7, 0, 5);
+        final winterPht = SkyTime.toDisplayTime(
+          winterGeyserUtc,
+          SkyDisplayTimezone.philippines,
+        );
+        expect(winterPht.hour, 16);
+        expect(winterPht.minute, 5);
+
+        // PDT summer: 00:05 PDT -> 15:05 (3:05 PM) PHT
+        final summerGeyserUtc = SkyTime.pacificToUtc(2026, 7, 15, 0, 5);
+        final summerPht = SkyTime.toDisplayTime(
+          summerGeyserUtc,
+          SkyDisplayTimezone.philippines,
+        );
+        expect(summerPht.hour, 15);
+        expect(summerPht.minute, 5);
+      },
+    );
   });
 }

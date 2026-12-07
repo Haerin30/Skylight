@@ -1,5 +1,59 @@
 import 'package:skylight/domain/models/wax_event.dart';
 
+/// Selectable display timezones for all clocks, schedules, and quiet hours.
+enum SkyDisplayTimezone {
+  philippines(
+    id: 'philippines',
+    ianaId: 'Asia/Manila',
+    shortLabel: 'PHT',
+    displayName: 'Philippine Time (UTC+8)',
+  ),
+  deviceLocal(
+    id: 'device_local',
+    ianaId: null,
+    shortLabel: 'Local',
+    displayName: 'Device Local Time',
+  ),
+  skyPacific(
+    id: 'sky_pacific',
+    ianaId: 'America/Los_Angeles',
+    shortLabel: 'PT',
+    displayName: 'Sky Server Time (PT)',
+  ),
+  singapore(
+    id: 'singapore',
+    ianaId: 'Asia/Singapore',
+    shortLabel: 'SGT',
+    displayName: 'Singapore / Malaysia (UTC+8)',
+  ),
+  tokyo(
+    id: 'tokyo',
+    ianaId: 'Asia/Tokyo',
+    shortLabel: 'JST',
+    displayName: 'Japan / Korea (UTC+9)',
+  ),
+  utc(id: 'utc', ianaId: 'UTC', shortLabel: 'UTC', displayName: 'UTC (GMT+0)');
+
+  const SkyDisplayTimezone({
+    required this.id,
+    required this.ianaId,
+    required this.shortLabel,
+    required this.displayName,
+  });
+
+  final String id;
+  final String? ianaId;
+  final String shortLabel;
+  final String displayName;
+
+  static SkyDisplayTimezone fromId(String? id) {
+    return SkyDisplayTimezone.values.firstWhere(
+      (z) => z.id == id,
+      orElse: () => SkyDisplayTimezone.philippines,
+    );
+  }
+}
+
 /// User preferences for reminders, time display, and theme.
 class ReminderSettings {
   const ReminderSettings({
@@ -16,7 +70,7 @@ class ReminderSettings {
     this.quietEndHour = 7,
     this.muteAfterDailyCap = true,
     this.use24HourFormat = false,
-    this.showPacificTime = false,
+    this.displayTimezone = SkyDisplayTimezone.philippines,
     this.useDarkTheme = true,
   });
 
@@ -29,12 +83,12 @@ class ReminderSettings {
   final int quietEndHour;
   final bool muteAfterDailyCap;
   final bool use24HourFormat;
-  final bool showPacificTime;
+  final SkyDisplayTimezone displayTimezone;
   final bool useDarkTheme;
 
-  bool isInQuietHours(DateTime localTime) {
+  bool isInQuietHours(DateTime displayTime) {
     if (!quietHoursEnabled) return false;
-    final hour = localTime.hour;
+    final hour = displayTime.hour;
     if (quietStartHour == quietEndHour) return false;
     if (quietStartHour < quietEndHour) {
       return hour >= quietStartHour && hour < quietEndHour;
@@ -53,7 +107,7 @@ class ReminderSettings {
     int? quietEndHour,
     bool? muteAfterDailyCap,
     bool? use24HourFormat,
-    bool? showPacificTime,
+    SkyDisplayTimezone? displayTimezone,
     bool? useDarkTheme,
   }) {
     return ReminderSettings(
@@ -67,7 +121,7 @@ class ReminderSettings {
       quietEndHour: quietEndHour ?? this.quietEndHour,
       muteAfterDailyCap: muteAfterDailyCap ?? this.muteAfterDailyCap,
       use24HourFormat: use24HourFormat ?? this.use24HourFormat,
-      showPacificTime: showPacificTime ?? this.showPacificTime,
+      displayTimezone: displayTimezone ?? this.displayTimezone,
       useDarkTheme: useDarkTheme ?? this.useDarkTheme,
     );
   }
@@ -82,7 +136,7 @@ class ReminderSettings {
     'quietEndHour': quietEndHour,
     'muteAfterDailyCap': muteAfterDailyCap,
     'use24HourFormat': use24HourFormat,
-    'showPacificTime': showPacificTime,
+    'displayTimezone': displayTimezone.id,
     'useDarkTheme': useDarkTheme,
   };
 
@@ -95,6 +149,15 @@ class ReminderSettings {
     final parsedEvents = WaxEventType.values
         .where((e) => rawIds.contains(e.id))
         .toSet();
+
+    final tzId = json['displayTimezone'] as String?;
+    final legacyShowPt = json['showPacificTime'] as bool? ?? false;
+    final resolvedTz = tzId != null
+        ? SkyDisplayTimezone.fromId(tzId)
+        : (legacyShowPt
+              ? SkyDisplayTimezone.skyPacific
+              : SkyDisplayTimezone.philippines);
+
     return ReminderSettings(
       enabledWaxEvents: parsedEvents,
       shardRemindersEnabled: json['shardRemindersEnabled'] as bool? ?? true,
@@ -105,13 +168,13 @@ class ReminderSettings {
       quietEndHour: (json['quietEndHour'] as num?)?.toInt() ?? 7,
       muteAfterDailyCap: json['muteAfterDailyCap'] as bool? ?? true,
       use24HourFormat: json['use24HourFormat'] as bool? ?? false,
-      showPacificTime: json['showPacificTime'] as bool? ?? false,
+      displayTimezone: resolvedTz,
       useDarkTheme: json['useDarkTheme'] as bool? ?? true,
     );
   }
 }
 
-/// Tracks daily wax caps and routine check-ins (resets every day at 00:00 PT).
+/// Tracks daily wax caps and routine check-ins (resets every day at Sky daily reset).
 class DailyChecklist {
   const DailyChecklist({
     required this.pacificDateKey,

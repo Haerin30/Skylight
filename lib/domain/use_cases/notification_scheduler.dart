@@ -64,7 +64,11 @@ class NotificationScheduler {
 
       final fireAtUtc = occ.startUtc.subtract(lead);
       if (!fireAtUtc.isAfter(utcNow)) continue;
-      if (settings.isInQuietHours(fireAtUtc.toLocal())) continue;
+      final displayFireTime = SkyTime.toDisplayTime(
+        fireAtUtc,
+        settings.displayTimezone,
+      );
+      if (settings.isInQuietHours(displayFireTime)) continue;
 
       final leadText = settings.leadMinutes == 0
           ? 'starting now'
@@ -101,7 +105,11 @@ class NotificationScheduler {
           final fireAtUtc = window.landUtc.subtract(lead);
           if (!fireAtUtc.isAfter(utcNow)) continue;
           if (fireAtUtc.isAfter(utcNow.add(horizon))) continue;
-          if (settings.isInQuietHours(fireAtUtc.toLocal())) continue;
+          final displayFireTime = SkyTime.toDisplayTime(
+            fireAtUtc,
+            settings.displayTimezone,
+          );
+          if (settings.isInQuietHours(displayFireTime)) continue;
 
           final isRed = day.color == ShardColor.red;
           candidates.add(

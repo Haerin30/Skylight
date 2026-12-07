@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:skylight/data/repositories/live_events_repository.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/notification_scheduler.dart';
@@ -22,7 +21,7 @@ class SettingsView extends StatelessWidget {
         final lastSynced = viewModel.lastSyncedUtc;
         final syncStatus = lastSynced == null
             ? 'Using bundled offline catalog'
-            : 'Synced ${DateFormat('MMM d, h:mm a').format(lastSynced.toLocal())}';
+            : 'Synced ${formatSkyDate(lastSynced, s)}, ${formatSkyClockTime(lastSynced, s, includeZoneSuffix: true)}';
 
         return Scaffold(
           appBar: AppBar(title: const Text('Settings & Reminders')),
@@ -45,14 +44,19 @@ class SettingsView extends StatelessWidget {
                           viewModel.updateSettings(s.copyWith(useDarkTheme: v)),
                     ),
                     const Divider(height: 1),
-                    SwitchListTile(
-                      title: const Text('Show Sky Pacific Time (PT)'),
-                      subtitle: const Text(
-                        'Display America/Los_Angeles instead of local clock',
+                    ListTile(
+                      title: const Text('Display Timezone'),
+                      subtitle: Text(s.displayTimezone.displayName),
+                      trailing: Chip(
+                        label: Text(s.displayTimezone.shortLabel),
+                        visualDensity: VisualDensity.compact,
                       ),
-                      value: s.showPacificTime,
-                      onChanged: (v) => viewModel.updateSettings(
-                        s.copyWith(showPacificTime: v),
+                      onTap: () => showTimezonePickerDialog(
+                        context,
+                        current: s.displayTimezone,
+                        onSelected: (zone) => viewModel.updateSettings(
+                          s.copyWith(displayTimezone: zone),
+                        ),
                       ),
                     ),
                     const Divider(height: 1),
@@ -244,7 +248,7 @@ class SettingsView extends StatelessWidget {
                       title: const Text('Quiet Hours'),
                       subtitle: Text(
                         'Suppress alerts from ${s.quietStartHour.toString().padLeft(2, '0')}:00 '
-                        'to ${s.quietEndHour.toString().padLeft(2, '0')}:00 local time',
+                        'to ${s.quietEndHour.toString().padLeft(2, '0')}:00 ${s.displayTimezone.shortLabel}',
                       ),
                       value: s.quietHoursEnabled,
                       onChanged: (v) => viewModel.updateSettings(

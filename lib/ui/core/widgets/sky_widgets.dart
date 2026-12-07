@@ -4,14 +4,76 @@ import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/sky_realm.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 
-/// Formats a UTC timestamp in either local time or Sky Pacific Time based on settings.
-String formatSkyClockTime(DateTime utcTime, ReminderSettings settings) {
-  final displayTime = settings.showPacificTime
-      ? SkyTime.toPacific(utcTime)
-      : utcTime.toLocal();
+/// Formats a UTC timestamp in the user's selected display timezone (default: PHT).
+String formatSkyClockTime(
+  DateTime utcTime,
+  ReminderSettings settings, {
+  bool includeZoneSuffix = false,
+}) {
+  final displayTime = SkyTime.toDisplayTime(utcTime, settings.displayTimezone);
   final pattern = settings.use24HourFormat ? 'HH:mm' : 'h:mm a';
   final formatted = DateFormat(pattern).format(displayTime);
-  return settings.showPacificTime ? '$formatted PT' : formatted;
+  if (!includeZoneSuffix) return formatted;
+  return '$formatted ${settings.displayTimezone.shortLabel}';
+}
+
+/// Formats a UTC timestamp's date (`EEE, MMM d`) in the selected display timezone.
+String formatSkyDate(DateTime utcTime, ReminderSettings settings) {
+  final displayTime = SkyTime.toDisplayTime(utcTime, settings.displayTimezone);
+  return DateFormat('EEE, MMM d').format(displayTime);
+}
+
+/// Opens a modal dialog to switch between Philippine Time (PHT), Device Local,
+/// Sky Server Time (PT), and other regional timezones.
+Future<void> showTimezonePickerDialog(
+  BuildContext context, {
+  required SkyDisplayTimezone current,
+  required ValueChanged<SkyDisplayTimezone> onSelected,
+}) async {
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => SimpleDialog(
+      title: const Text('Display Timezone'),
+      children: SkyDisplayTimezone.values.map((zone) {
+        final selected = zone == current;
+        return SimpleDialogOption(
+          onPressed: () {
+            onSelected(zone);
+            Navigator.of(ctx).pop();
+          },
+          child: Row(
+            children: [
+              Icon(
+                selected
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_unchecked,
+                size: 20,
+                color: selected
+                    ? Theme.of(ctx).colorScheme.primary
+                    : Theme.of(ctx).colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  zone.displayName,
+                  style: TextStyle(
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+              Text(
+                zone.shortLabel,
+                style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                  color: Theme.of(ctx).colorScheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    ),
+  );
 }
 
 /// Consistent bordered card wrapper used across all SkyLight screens.
