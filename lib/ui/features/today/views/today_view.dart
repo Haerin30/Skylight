@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/major_event.dart';
 import 'package:skylight/domain/models/shard_info.dart';
 import 'package:skylight/domain/models/wax_event.dart';
@@ -126,6 +127,17 @@ class TodayView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              if (viewModel.activeSeason != null ||
+                  viewModel.daysOfEvents.isNotEmpty) ...[
+                _LiveSeasonSpotlightCard(
+                  season: viewModel.activeSeason ?? viewModel.nextSeason,
+                  nextDaysOf: viewModel.daysOfEvents.isEmpty
+                      ? null
+                      : viewModel.daysOfEvents.first,
+                  nowUtc: now,
+                ),
+                const SizedBox(height: 20),
+              ],
               SectionHeader(
                 title: 'Major Resets & Spirits',
                 trailing: TextButton(
@@ -518,6 +530,102 @@ class _MajorResetTile extends StatelessWidget {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LiveSeasonSpotlightCard extends StatelessWidget {
+  const _LiveSeasonSpotlightCard({
+    required this.season,
+    required this.nextDaysOf,
+    required this.nowUtc,
+  });
+
+  final SkySeasonInfo? season;
+  final DaysOfEventInfo? nextDaysOf;
+  final DateTime nowUtc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return SkyCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (season != null) ...[
+            Row(
+              children: [
+                StatusPill(
+                  label: season!.isActiveAt(nowUtc)
+                      ? 'ACTIVE SEASON'
+                      : 'NEXT SEASON',
+                  color: SkyColors.skyCyan,
+                  icon: Icons.auto_stories_outlined,
+                ),
+                const Spacer(),
+                TabularCountdownText(
+                  season!.isActiveAt(nowUtc)
+                      ? '${SkyTime.formatCountdown(season!.timeRemainingAt(nowUtc))} left'
+                      : 'in ${SkyTime.formatCountdown(season!.timeRemainingAt(nowUtc))}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: SkyColors.skyCyan,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              season!.name,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            if (season!.isActiveAt(nowUtc)) ...[
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: season!.progressAt(nowUtc),
+                  minHeight: 6,
+                ),
+              ),
+            ],
+          ],
+          if (season != null && nextDaysOf != null) const Divider(height: 20),
+          if (nextDaysOf != null)
+            Row(
+              children: [
+                Icon(
+                  Icons.celebration_outlined,
+                  size: 18,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${nextDaysOf!.name} • ${nextDaysOf!.eventCurrency}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                TabularCountdownText(
+                  nextDaysOf!.isActiveAt(nowUtc)
+                      ? 'LIVE'
+                      : 'in ${SkyTime.formatCountdown(nextDaysOf!.timeUntilMilestone(nowUtc))}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: nextDaysOf!.isActiveAt(nowUtc)
+                        ? SkyColors.meadowGreen
+                        : theme.colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

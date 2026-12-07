@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/shard_info.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
 import 'package:skylight/ui/features/today/view_models/sky_schedule_view_model.dart';
 
-enum _EventsSection { wax, shards, resets }
+enum _EventsSection { wax, shards, major }
 
-/// Full Events & Shards tab: 24h wax timeline, 7-day Shard calendar, and major resets.
+/// Full Events & Shards tab: 24h wax timeline, 7-day Shard calendar, and Seasons/Days Of/Resets.
 class EventsView extends StatefulWidget {
   const EventsView({super.key, required this.viewModel});
 
@@ -68,9 +70,9 @@ class _EventsViewState extends State<EventsView> {
                         icon: Icon(Icons.diamond_outlined, size: 18),
                       ),
                       ButtonSegment(
-                        value: _EventsSection.resets,
-                        label: Text('Resets'),
-                        icon: Icon(Icons.event_repeat_outlined, size: 18),
+                        value: _EventsSection.major,
+                        label: Text('Seasons'),
+                        icon: Icon(Icons.celebration_outlined, size: 18),
                       ),
                     ],
                     selected: {_section},
@@ -84,7 +86,9 @@ class _EventsViewState extends State<EventsView> {
                 child: switch (_section) {
                   _EventsSection.wax => _WaxTimelineList(viewModel: vm),
                   _EventsSection.shards => _ShardForecastList(viewModel: vm),
-                  _EventsSection.resets => _MajorResetsList(viewModel: vm),
+                  _EventsSection.major => _MajorEventsAndSeasonsList(
+                    viewModel: vm,
+                  ),
                 },
               ),
             ],
@@ -331,8 +335,8 @@ class _ShardForecastList extends StatelessWidget {
   }
 }
 
-class _MajorResetsList extends StatelessWidget {
-  const _MajorResetsList({required this.viewModel});
+class _MajorEventsAndSeasonsList extends StatelessWidget {
+  const _MajorEventsAndSeasonsList({required this.viewModel});
 
   final SkyScheduleViewModel viewModel;
 
@@ -340,10 +344,63 @@ class _MajorResetsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = viewModel.nowUtc;
     final theme = Theme.of(context);
+    final activeSeason = viewModel.activeSeason ?? viewModel.nextSeason;
+    final daysOf = viewModel.daysOfEvents;
+    final featuredTs = viewModel.featuredSpirit;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
+        SectionHeader(
+          title: 'Live Season & Catalog',
+          trailing: TextButton.icon(
+            onPressed: viewModel.isSyncingLiveEvents
+                ? null
+                : () async {
+                    final ok = await viewModel.syncLiveEvents();
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          ok
+                              ? 'Live events synced from remote JSON!'
+                              : 'Sync failed: ${viewModel.lastSyncError ?? 'offline'}',
+                        ),
+                      ),
+                    );
+                  },
+            icon: viewModel.isSyncingLiveEvents
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.sync, size: 16),
+            label: Text(viewModel.liveEventsSource.label),
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (activeSeason != null) ...[
+          _SeasonDetailCard(season: activeSeason, nowUtc: now),
+          const SizedBox(height: 14),
+        ],
+        if (featuredTs != null) ...[
+          _FeaturedSpiritCard(spirit: featuredTs, nowUtc: now),
+          const SizedBox(height: 18),
+        ],
+        if (daysOf.isNotEmpty) ...[
+          const SectionHeader(title: '"Days of..." Celebrations'),
+          const SizedBox(height: 8),
+          ...daysOf.map(
+            (event) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: _DaysOfCard(event: event, nowUtc: now),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        const SectionHeader(title: 'Recurring Resets'),
+        const SizedBox(height: 8),
         ...viewModel.majorEvents.map((event) {
           final targetFormatted = formatSkyClockTime(
             event.targetUtc,
@@ -355,7 +412,7 @@ class _MajorResetsList extends StatelessWidget {
                 : event.targetUtc.toLocal(),
           );
           return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 10),
             child: SkyCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,12 +443,12 @@ class _MajorResetsList extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       TabularCountdownText(
                         SkyTime.formatCountdown(event.timeRemaining(now)),
-                        style: theme.textTheme.headlineSmall?.copyWith(
+                        style: theme.textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w800,
                           color: theme.colorScheme.primary,
                         ),
@@ -410,29 +467,232 @@ class _MajorResetsList extends StatelessWidget {
             ),
           );
         }),
-        SkyCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      ],
+    );
+  }
+}
+
+class _SeasonDetailCard extends StatelessWidget {
+  const _SeasonDetailCard({required this.season, required this.nowUtc});
+
+  final SkySeasonInfo season;
+  final DateTime nowUtc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final active = season.isActiveAt(nowUtc);
+    final pct = (season.progressAt(nowUtc) * 100).round();
+
+    return SkyCard(
+      borderColor: SkyColors.skyCyan.withValues(alpha: 0.45),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Text(
-                'About Sky Server Time',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+              StatusPill(
+                label: active ? 'CURRENT SEASON' : 'UPCOMING SEASON',
+                color: SkyColors.skyCyan,
+                icon: Icons.auto_stories_outlined,
               ),
-              const SizedBox(height: 6),
+              const Spacer(),
               Text(
-                'Sky: Children of the Light operates on Pacific Time (America/Los_Angeles) '
-                'and shifts automatically with PST/PDT Daylight Saving Time. SkyLight converts '
-                'every timer into your local clock automatically.',
-                style: theme.textTheme.bodySmall?.copyWith(
+                '~${season.estimatedTotalSeasonalCandles} Seasonal',
+                style: theme.textTheme.labelSmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: 10),
+          Text(
+            season.name,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (season.tagline.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              season.tagline,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          if (active) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: season.progressAt(nowUtc),
+                minHeight: 7,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Row(
+            children: [
+              TabularCountdownText(
+                active
+                    ? '${SkyTime.formatCountdown(season.timeRemainingAt(nowUtc))} remaining'
+                    : 'Starts in ${SkyTime.formatCountdown(season.timeRemainingAt(nowUtc))}',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  color: SkyColors.skyCyan,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const Spacer(),
+              if (active)
+                Text(
+                  '$pct% complete',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FeaturedSpiritCard extends StatelessWidget {
+  const _FeaturedSpiritCard({required this.spirit, required this.nowUtc});
+
+  final TravelingSpiritPreset spirit;
+  final DateTime nowUtc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final active = spirit.isActiveAt(nowUtc);
+
+    return SkyCard(
+      borderColor: theme.colorScheme.primary.withValues(alpha: 0.45),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              StatusPill(
+                label: active ? 'FEATURED TS (LIVE)' : 'FEATURED TS TREE',
+                color: active
+                    ? SkyColors.meadowGreen
+                    : theme.colorScheme.primary,
+                icon: Icons.hiking_rounded,
+              ),
+              const SizedBox(width: 8),
+              RealmBadge(realm: spirit.realm),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            spirit.spiritName,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            '${spirit.seasonOrigin} • Full tree: '
+            '${spirit.totalCandles} Candles, ${spirit.totalHearts} Hearts, ${spirit.totalAscended} AC',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.tonalIcon(
+              onPressed: () => context.go('/planner'),
+              icon: const Icon(Icons.playlist_add, size: 18),
+              label: const Text('Import Tree in Planner'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DaysOfCard extends StatelessWidget {
+  const _DaysOfCard({required this.event, required this.nowUtc});
+
+  final DaysOfEventInfo event;
+  final DateTime nowUtc;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final active = event.isActiveAt(nowUtc);
+    final rangeLabel =
+        '${DateFormat('MMM d').format(event.startUtc.toLocal())} – '
+        '${DateFormat('MMM d').format(event.endUtc.toLocal())}';
+
+    return SkyCard(
+      borderColor: active ? SkyColors.meadowGreen.withValues(alpha: 0.5) : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  event.name,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              StatusPill(
+                label: active
+                    ? 'LIVE • ${SkyTime.formatCountdown(event.timeUntilMilestone(nowUtc))}'
+                    : 'IN ${SkyTime.formatCountdown(event.timeUntilMilestone(nowUtc))}',
+                color: active
+                    ? SkyColors.meadowGreen
+                    : theme.colorScheme.primary,
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            event.description,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                Icons.confirmation_number_outlined,
+                size: 14,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  '${event.eventCurrency}: ${event.dailyTicketNote}',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                rangeLabel,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:skylight/data/repositories/live_events_repository.dart';
 import 'package:skylight/data/repositories/reminder_repository.dart';
+import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/major_event.dart';
 import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/shard_info.dart';
@@ -11,16 +13,18 @@ import 'package:skylight/domain/use_cases/shard_eruption_engine.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
 
-/// Shared ViewModel driving live Sky timers, wax reminders, Shards, and Settings.
+/// Shared ViewModel driving live Sky timers, wax reminders, Shards, Seasons, and Settings.
 class SkyScheduleViewModel extends ChangeNotifier {
   SkyScheduleViewModel({
     required ReminderRepository reminderRepository,
+    LiveEventsRepository? liveEventsRepository,
     this._waxEngine = const WaxScheduleEngine(),
     this._shardEngine = const ShardEruptionEngine(),
     this._resetEngine = const ResetCountdownEngine(),
     DateTime Function()? clock,
     bool enableTicker = true,
   }) : _reminderRepo = reminderRepository,
+       _liveEventsRepo = liveEventsRepository,
        _clock = clock ?? (() => DateTime.now().toUtc()) {
     SkyTime.ensureInitialized();
     _nowUtc = _clock();
@@ -35,6 +39,7 @@ class SkyScheduleViewModel extends ChangeNotifier {
   }
 
   final ReminderRepository _reminderRepo;
+  final LiveEventsRepository? _liveEventsRepo;
   final WaxScheduleEngine _waxEngine;
   final ShardEruptionEngine _shardEngine;
   final ResetCountdownEngine _resetEngine;
@@ -47,6 +52,13 @@ class SkyScheduleViewModel extends ChangeNotifier {
   bool _isLoaded = false;
   int _queuedAlertsCount = 0;
 
+  LiveEventsCatalog? _liveCatalog;
+  LiveEventsSource _liveEventsSource = LiveEventsSource.bundled;
+  String _manifestUrl = LiveEventsRepository.defaultManifestUrl;
+  DateTime? _lastSyncedUtc;
+  bool _isSyncingLiveEvents = false;
+  String? _lastSyncError;
+
   List<WaxEventOccurrence> _upcomingWax = const [];
   List<ShardDayInfo> _shardForecast = const [];
   List<MajorEventInfo> _majorEvents = const [];
@@ -57,6 +69,21 @@ class SkyScheduleViewModel extends ChangeNotifier {
   DailyChecklist get checklist => _checklist;
   bool get isLoaded => _isLoaded;
   int get queuedAlertsCount => _queuedAlertsCount;
+
+  LiveEventsCatalog? get liveCatalog => _liveCatalog;
+  LiveEventsSource get liveEventsSource => _liveEventsSource;
+  String get manifestUrl => _manifestUrl;
+  DateTime? get lastSyncedUtc => _lastSyncedUtc;
+  bool get isSyncingLiveEvents => _isSyncingLiveEvents;
+  String? get lastSyncError => _lastSyncError;
+
+  SkySeasonInfo? get activeSeason => _liveCatalog?.activeSeasonAt(_nowUtc);
+  SkySeasonInfo? get nextSeason => _liveCatalog?.nextUpcomingSeasonAt(_nowUtc);
+  List<DaysOfEventInfo> get daysOfEvents =>
+      _liveCatalog?.activeAndUpcomingDaysOf(_nowUtc) ?? const [];
+  List<TravelingSpiritPreset> get travelingSpiritPresets =>
+      _liveCatalog?.travelingSpiritPresets ?? const [];
+  TravelingSpiritPreset? get featuredSpirit => _liveCatalog?.featuredSpirit;
 
   List<WaxEventOccurrence> get upcomingWaxEvents => _upcomingWax;
   WaxEventOccurrence? get nextOrActiveWaxEvent =>
@@ -70,17 +97,70 @@ class SkyScheduleViewModel extends ChangeNotifier {
     _nowUtc = _clock();
     _settings = await _reminderRepo.loadSettings();
     _checklist = await _reminderRepo.loadChecklist(_nowUtc);
+
+    if (_liveEventsRepo != null) {
+      try {
+        final snapshot = await _liveEventsRepo.loadCatalog();
+        _applyLiveSnapshot(snapshot);
+      } catch (_) {
+        // Keep UI responsive even if asset loading fails in isolated tests.
+      }
+    }
+
     _recomputeSchedules();
     _isLoaded = true;
     notifyListeners();
     await _syncNotifications();
   }
 
+  /// Syncs Seasons, "Days of..." events, and TS presets from the configured JSON URL.
+  Future<bool> syncLiveEvents({String? customUrl}) async {
+    final repo = _liveEventsRepo;
+    if (repo == null || _isSyncingLiveEvents) return false;
+
+    _isSyncingLiveEvents = true;
+    _lastSyncError = null;
+    notifyListeners();
+
+    try {
+      final snapshot = await repo.syncFromRemote(
+        customUrl: customUrl,
+        syncedAtUtc: _clock(),
+      );
+      _applyLiveSnapshot(snapshot);
+      return true;
+    } catch (e) {
+      _lastSyncError = e.toString().replaceFirst('Exception: ', '');
+      return false;
+    } finally {
+      _isSyncingLiveEvents = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> updateManifestUrl(String url) async {
+    final repo = _liveEventsRepo;
+    final clean = url.trim().isEmpty
+        ? LiveEventsRepository.defaultManifestUrl
+        : url.trim();
+    _manifestUrl = clean;
+    notifyListeners();
+    if (repo != null) {
+      await repo.saveManifestUrl(clean);
+    }
+  }
+
+  void _applyLiveSnapshot(LiveEventsSnapshot snapshot) {
+    _liveCatalog = snapshot.catalog;
+    _liveEventsSource = snapshot.source;
+    _manifestUrl = snapshot.manifestUrl;
+    _lastSyncedUtc = snapshot.lastSyncedUtc;
+  }
+
   void _onTick() {
     _nowUtc = _clock();
     final currentKey = SkyTime.pacificDateKey(_nowUtc);
 
-    // Refresh schedules whenever an event finishes or a new Pacific day begins.
     final needsRefresh =
         currentKey != _lastComputedDateKey ||
         (_upcomingWax.isNotEmpty && _upcomingWax.first.hasEndedAt(_nowUtc));

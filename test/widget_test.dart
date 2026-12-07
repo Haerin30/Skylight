@@ -11,36 +11,47 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('SkyLight renders all 4 tabs and Settings cleanly', (
-    tester,
-  ) async {
-    await tester.pumpWidget(const SkyLightApp(enableLiveTicker: false));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'SkyLight renders all 4 tabs, Seasons, TS Presets, and Settings',
+    (tester) async {
+      await tester.pumpWidget(const SkyLightApp(enableLiveTicker: false));
+      await tester.pumpAndSettle();
 
-    // Today tab
-    expect(find.text('SkyLight'), findsOneWidget);
-    expect(find.text('Daily Wax & Routine'), findsOneWidget);
+      // Today tab
+      expect(find.text('SkyLight'), findsOneWidget);
+      expect(find.text('Daily Wax & Routine'), findsOneWidget);
 
-    // Events tab
-    await tester.tap(find.text('Events'));
-    await tester.pumpAndSettle();
-    expect(find.text('Events & Shards'), findsOneWidget);
+      // Events tab + Seasons segment
+      await tester.tap(find.text('Events'));
+      await tester.pumpAndSettle();
+      expect(find.text('Events & Shards'), findsOneWidget);
+      await tester.tap(find.text('Seasons'));
+      await tester.pumpAndSettle();
+      expect(find.text('Live Season & Catalog'), findsOneWidget);
 
-    // Candles tab
-    await tester.tap(find.text('Candles'));
-    await tester.pumpAndSettle();
-    expect(find.text('Candle Calculator'), findsOneWidget);
+      // Candles tab
+      await tester.tap(find.text('Candles'));
+      await tester.pumpAndSettle();
+      expect(find.text('Candle Calculator'), findsOneWidget);
 
-    // Planner tab
-    await tester.tap(find.text('Planner'));
-    await tester.pumpAndSettle();
-    expect(find.text('Savings Planner'), findsOneWidget);
+      // Planner tab + TS Trees preset sheet
+      await tester.tap(find.text('Planner'));
+      await tester.pumpAndSettle();
+      expect(find.text('Savings Planner'), findsOneWidget);
+      await tester.tap(find.text('TS Trees'));
+      await tester.pumpAndSettle();
+      expect(find.text('Traveling Spirit Tree Presets'), findsOneWidget);
 
-    // Back to Today -> open Settings
-    await tester.tap(find.text('Today'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.tune_rounded));
-    await tester.pumpAndSettle();
-    expect(find.text('Settings & Reminders'), findsOneWidget);
-  });
+      // Dismiss sheet -> Back to Today -> open Settings
+      Navigator.of(tester.element(find.text('Traveling Spirit Tree Presets')))
+          .pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.tune_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('Settings & Reminders'), findsOneWidget);
+      expect(find.text('Live Events Remote Sync'), findsOneWidget);
+    },
+  );
 }
