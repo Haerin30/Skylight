@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:skylight/ui/features/calculator/view_models/calculator_view_model.dart';
 import 'package:skylight/ui/features/calculator/views/calculator_view.dart';
 import 'package:skylight/ui/features/events/views/events_view.dart';
+import 'package:skylight/ui/features/events/views/shard_calendar_web_view.dart';
 import 'package:skylight/ui/features/planner/view_models/planner_view_model.dart';
 import 'package:skylight/ui/features/planner/views/planner_view.dart';
 import 'package:skylight/ui/features/settings/views/settings_view.dart';
@@ -66,6 +67,10 @@ GoRouter createAppRouter({
       GoRoute(
         path: '/settings',
         builder: (context, state) => SettingsView(viewModel: scheduleViewModel),
+      ),
+      GoRoute(
+        path: '/shards',
+        builder: (context, state) => const ShardCalendarPage(),
       ),
     ],
   );

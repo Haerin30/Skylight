@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skylight/domain/models/live_events_catalog.dart';
-import 'package:skylight/domain/models/shard_info.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
+import 'package:skylight/ui/features/events/views/shard_calendar_web_view.dart';
 import 'package:skylight/ui/features/today/view_models/sky_schedule_view_model.dart';
 
 enum _EventsSection { wax, shards, major }
@@ -87,7 +87,7 @@ class _EventsViewState extends State<EventsView> {
               Expanded(
                 child: switch (_section) {
                   _EventsSection.wax => _WaxTimelineList(viewModel: vm),
-                  _EventsSection.shards => _ShardForecastList(viewModel: vm),
+                  _EventsSection.shards => const ShardCalendarPanel(),
                   _EventsSection.major => _MajorEventsAndSeasonsList(
                     viewModel: vm,
                   ),
@@ -199,141 +199,6 @@ class _WaxTimelineList extends StatelessWidget {
                 ),
                 onPressed: () => viewModel.toggleWaxReminder(occ.type),
               ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _ShardForecastList extends StatelessWidget {
-  const _ShardForecastList({required this.viewModel});
-
-  final SkyScheduleViewModel viewModel;
-
-  @override
-  Widget build(BuildContext context) {
-    final days = viewModel.shardForecast;
-    final theme = Theme.of(context);
-    final now = viewModel.nowUtc;
-
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-      itemCount: days.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final day = days[index];
-        final isToday = index == 0;
-        final isRed = day.color == ShardColor.red;
-        final accent = !day.hasShard
-            ? theme.colorScheme.onSurfaceVariant
-            : (isRed ? SkyColors.shardRed : SkyColors.shardBlack);
-        final dateLabel = day.windows.isNotEmpty
-            ? formatSkyDate(day.windows.first.landUtc, viewModel.settings)
-            : DateFormat('EEE, MMM d').format(day.pacificDate);
-        final tzLabel = viewModel.settings.displayTimezone.shortLabel;
-
-        return SkyCard(
-          borderColor: isToday && day.hasShard
-              ? accent.withValues(alpha: 0.6)
-              : null,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(
-                    isToday
-                        ? 'Today ($dateLabel • $tzLabel)'
-                        : '$dateLabel • $tzLabel',
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const Spacer(),
-                  StatusPill(
-                    label: day.hasShard
-                        ? day.color!.shortLabel.toUpperCase()
-                        : 'NO SHARD',
-                    color: accent,
-                  ),
-                ],
-              ),
-              if (day.hasShard) ...[
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    if (day.realm != null) RealmBadge(realm: day.realm!),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${day.area} • ${day.rewardLabel}',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  day.color!.difficultyNote,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: day.windows.map((window) {
-                    final active = window.isActiveAt(now);
-                    final ended = window.hasEndedAt(now);
-                    return Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? accent.withValues(alpha: 0.2)
-                            : theme.colorScheme.surfaceContainerHighest
-                                  .withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: active
-                              ? accent
-                              : theme.colorScheme.outlineVariant,
-                        ),
-                      ),
-                      child: Text(
-                        '${formatSkyClockTime(window.landUtc, viewModel.settings)} – '
-                        '${formatSkyClockTime(window.endUtc, viewModel.settings)}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          decoration: ended ? TextDecoration.lineThrough : null,
-                          fontWeight: active
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                          color: active
-                              ? accent
-                              : (ended
-                                    ? theme.colorScheme.onSurfaceVariant
-                                    : theme.colorScheme.onSurface),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ] else ...[
-                const SizedBox(height: 6),
-                Text(
-                  'Rest day — no shard eruptions scheduled.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ],
           ),
         );

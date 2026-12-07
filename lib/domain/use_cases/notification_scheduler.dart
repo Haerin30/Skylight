@@ -1,6 +1,4 @@
 import 'package:skylight/domain/models/reminder_settings.dart';
-import 'package:skylight/domain/models/shard_info.dart';
-import 'package:skylight/domain/use_cases/shard_eruption_engine.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
 
@@ -25,18 +23,14 @@ class ScheduledAlert {
   final String payload;
 }
 
-/// Builds a rolling 36-hour notification queue capped at [maxQueuedAlerts] (48)
+/// Builds a rolling 36-hour wax notification queue capped at [maxQueuedAlerts] (48)
 /// so iOS's 64 pending local notification limit is never exceeded.
 class NotificationScheduler {
-  const NotificationScheduler({
-    this.waxEngine = const WaxScheduleEngine(),
-    this.shardEngine = const ShardEruptionEngine(),
-  });
+  const NotificationScheduler({this.waxEngine = const WaxScheduleEngine()});
 
   static const int maxQueuedAlerts = 48;
 
   final WaxScheduleEngine waxEngine;
-  final ShardEruptionEngine shardEngine;
 
   List<ScheduledAlert> buildQueue({
     required DateTime nowUtc,
@@ -49,7 +43,6 @@ class NotificationScheduler {
     final lead = Duration(minutes: settings.leadMinutes.clamp(0, 60));
     final candidates = <ScheduledAlert>[];
 
-    // 1. Wax event alerts
     final waxOccurrences = waxEngine.upcomingEvents(utcNow, horizon: horizon);
     for (final occ in waxOccurrences) {
       if (!settings.enabledWaxEvents.contains(occ.type)) continue;
@@ -85,48 +78,6 @@ class NotificationScheduler {
       );
     }
 
-    // 2. Shard eruption alerts
-    if (settings.shardRemindersEnabled) {
-      final days = shardEngine.forecastDays(utcNow, days: 2);
-      for (final day in days) {
-        if (!day.hasShard || day.color == null || day.realm == null) continue;
-        if (settings.redShardsOnly && day.color != ShardColor.red) continue;
-
-        final dayKey =
-            '${day.pacificDate.year}-${day.pacificDate.month.toString().padLeft(2, '0')}-${day.pacificDate.day.toString().padLeft(2, '0')}';
-        if (settings.muteAfterDailyCap &&
-            dayKey == todayKey &&
-            checklist.pacificDateKey == todayKey &&
-            checklist.shardDone) {
-          continue;
-        }
-
-        for (final window in day.windows) {
-          final fireAtUtc = window.landUtc.subtract(lead);
-          if (!fireAtUtc.isAfter(utcNow)) continue;
-          if (fireAtUtc.isAfter(utcNow.add(horizon))) continue;
-          final displayFireTime = SkyTime.toDisplayTime(
-            fireAtUtc,
-            settings.displayTimezone,
-          );
-          if (settings.isInQuietHours(displayFireTime)) continue;
-
-          final isRed = day.color == ShardColor.red;
-          candidates.add(
-            ScheduledAlert(
-              id: _stableId('shard', window.landUtc),
-              title: '${day.color!.label} landing soon',
-              body: '${day.realm!.name} (${day.area}) • ${day.rewardLabel}',
-              fireAtUtc: fireAtUtc,
-              priority: isRed ? 40 : 25,
-              payload: 'shard:$dayKey',
-            ),
-          );
-        }
-      }
-    }
-
-    // Keep highest-priority earliest alerts under iOS cap, then sort by fire time.
     candidates.sort((a, b) {
       final pCmp = b.priority.compareTo(a.priority);
       if (pCmp != 0) return pCmp;

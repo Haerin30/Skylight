@@ -6,20 +6,17 @@ import 'package:skylight/data/repositories/reminder_repository.dart';
 import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/major_event.dart';
 import 'package:skylight/domain/models/reminder_settings.dart';
-import 'package:skylight/domain/models/shard_info.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/reset_countdown_engine.dart';
-import 'package:skylight/domain/use_cases/shard_eruption_engine.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
 
-/// Shared ViewModel driving live Sky timers, wax reminders, Shards, Seasons, and Settings.
+/// Shared ViewModel driving live Sky timers, wax reminders, Seasons, and Settings.
 class SkyScheduleViewModel extends ChangeNotifier {
   SkyScheduleViewModel({
     required ReminderRepository reminderRepository,
     LiveEventsRepository? liveEventsRepository,
     this._waxEngine = const WaxScheduleEngine(),
-    this._shardEngine = const ShardEruptionEngine(),
     this._resetEngine = const ResetCountdownEngine(),
     DateTime Function()? clock,
     bool enableTicker = true,
@@ -41,7 +38,6 @@ class SkyScheduleViewModel extends ChangeNotifier {
   final ReminderRepository _reminderRepo;
   final LiveEventsRepository? _liveEventsRepo;
   final WaxScheduleEngine _waxEngine;
-  final ShardEruptionEngine _shardEngine;
   final ResetCountdownEngine _resetEngine;
   final DateTime Function() _clock;
   Timer? _ticker;
@@ -60,7 +56,6 @@ class SkyScheduleViewModel extends ChangeNotifier {
   String? _lastSyncError;
 
   List<WaxEventOccurrence> _upcomingWax = const [];
-  List<ShardDayInfo> _shardForecast = const [];
   List<MajorEventInfo> _majorEvents = const [];
   String _lastComputedDateKey = '';
 
@@ -89,8 +84,6 @@ class SkyScheduleViewModel extends ChangeNotifier {
   WaxEventOccurrence? get nextOrActiveWaxEvent =>
       _upcomingWax.isEmpty ? null : _upcomingWax.first;
 
-  List<ShardDayInfo> get shardForecast => _shardForecast;
-  ShardDayInfo get todayShard => _shardForecast.first;
   List<MajorEventInfo> get majorEvents => _majorEvents;
 
   Future<void> load() async {
@@ -183,7 +176,6 @@ class SkyScheduleViewModel extends ChangeNotifier {
       _nowUtc,
       horizon: const Duration(hours: 24),
     );
-    _shardForecast = _shardEngine.forecastDays(_nowUtc, days: 7);
     _majorEvents = _resetEngine.majorEventsAt(_nowUtc);
   }
 
