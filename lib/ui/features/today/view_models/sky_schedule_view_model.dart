@@ -186,12 +186,18 @@ class SkyScheduleViewModel extends ChangeNotifier {
     await _syncNotifications();
   }
 
-  Future<void> toggleWaxReminder(WaxEventType type) async {
-    final next = Set<WaxEventType>.from(_settings.enabledWaxEvents);
-    if (!next.remove(type)) {
-      next.add(type);
-    }
-    await updateSettings(_settings.copyWith(enabledWaxEvents: next));
+  Future<void> cycleWaxAlertMode(WaxEventType type) async {
+    final nextMode = _settings.alertModeFor(type).nextCycle;
+    await setWaxAlertMode(type, nextMode);
+  }
+
+  Future<void> setWaxAlertMode(WaxEventType type, WaxAlertMode mode) async {
+    await updateSettings(_settings.withAlertMode(type, mode));
+  }
+
+  Future<bool> scheduleTestAlarm() async {
+    await _reminderRepo.requestNotificationPermission(requestExactAlarms: true);
+    return _reminderRepo.scheduleTestAlarm();
   }
 
   Future<void> cycleGeyserVisits() async {

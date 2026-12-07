@@ -51,8 +51,16 @@ class ReminderRepository {
     await _storage.writeJsonMap(_checklistKey, checklist.toJson());
   }
 
-  Future<bool> requestNotificationPermission() {
-    return _notifications.requestPermissions();
+  Future<bool> requestNotificationPermission({bool requestExactAlarms = true}) {
+    return _notifications.requestPermissions(
+      requestExactAlarms: requestExactAlarms,
+    );
+  }
+
+  Future<bool> scheduleTestAlarm({
+    Duration delay = const Duration(seconds: 10),
+  }) {
+    return _notifications.scheduleTestAlarm(delay: delay);
   }
 
   /// Rebuilds the rolling 36-hour alert queue and syncs with the OS scheduler.

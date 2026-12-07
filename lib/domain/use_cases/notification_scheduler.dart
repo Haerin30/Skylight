@@ -2,7 +2,7 @@ import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/domain/use_cases/wax_schedule_engine.dart';
 
-/// A concrete notification queued for local scheduling.
+/// A concrete notification or looping alarm queued for local scheduling.
 class ScheduledAlert {
   const ScheduledAlert({
     required this.id,
@@ -11,6 +11,7 @@ class ScheduledAlert {
     required this.fireAtUtc,
     required this.priority,
     required this.payload,
+    this.mode = WaxAlertMode.notification,
   });
 
   final int id;
@@ -21,9 +22,12 @@ class ScheduledAlert {
   /// Higher number = kept first when trimming to the iOS notification cap.
   final int priority;
   final String payload;
+  final WaxAlertMode mode;
+
+  bool get isAlarm => mode == WaxAlertMode.alarm;
 }
 
-/// Builds a rolling 36-hour wax notification queue capped at [maxQueuedAlerts] (48)
+/// Builds a rolling 36-hour wax alert queue capped at [maxQueuedAlerts] (48)
 /// so iOS's 64 pending local notification limit is never exceeded.
 class NotificationScheduler {
   const NotificationScheduler({this.waxEngine = const WaxScheduleEngine()});
@@ -45,7 +49,8 @@ class NotificationScheduler {
 
     final waxOccurrences = waxEngine.upcomingEvents(utcNow, horizon: horizon);
     for (final occ in waxOccurrences) {
-      if (!settings.enabledWaxEvents.contains(occ.type)) continue;
+      final mode = settings.alertModeFor(occ.type);
+      if (mode == WaxAlertMode.off) continue;
 
       final occDateKey = SkyTime.pacificDateKey(occ.startUtc);
       if (settings.muteAfterDailyCap &&
@@ -66,14 +71,18 @@ class NotificationScheduler {
       final leadText = settings.leadMinutes == 0
           ? 'starting now'
           : 'starts in ${settings.leadMinutes} min';
+      final isAlarm = mode == WaxAlertMode.alarm;
       candidates.add(
         ScheduledAlert(
           id: _stableId('wax_${occ.type.id}', occ.startUtc),
-          title: '${occ.type.title} $leadText',
+          title: isAlarm
+              ? 'ALARM: ${occ.type.title} $leadText'
+              : '${occ.type.title} $leadText',
           body: '${occ.type.realm.name} — ${occ.type.area}',
           fireAtUtc: fireAtUtc,
-          priority: 20,
-          payload: 'wax:${occ.type.id}',
+          priority: isAlarm ? 35 : 20,
+          payload: 'wax:${occ.type.id}:${mode.id}',
+          mode: mode,
         ),
       );
     }

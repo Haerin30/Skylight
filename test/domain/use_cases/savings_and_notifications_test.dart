@@ -93,10 +93,11 @@ void main() {
       final todayKey = SkyTime.pacificDateKey(nowUtc);
 
       final settings = const ReminderSettings(
-        enabledWaxEvents: {
-          WaxEventType.geyser,
-          WaxEventType.grandma,
-          WaxEventType.turtle,
+        waxAlertModes: {
+          WaxEventType.geyser: WaxAlertMode.notification,
+          WaxEventType.grandma: WaxAlertMode.alarm,
+          WaxEventType.turtle: WaxAlertMode.notification,
+          WaxEventType.dreamsSkater: WaxAlertMode.off,
         },
         quietHoursEnabled: false,
         muteAfterDailyCap: true,
@@ -123,13 +124,42 @@ void main() {
       // No Geyser alerts should be queued for today's Pacific date.
       final todaysGeyserAlerts = queue.where(
         (a) =>
-            a.payload == 'wax:geyser' &&
+            a.payload.startsWith('wax:geyser') &&
             SkyTime.pacificDateKey(
                   a.fireAtUtc.add(const Duration(minutes: 5)),
                 ) ==
                 todayKey,
       );
       expect(todaysGeyserAlerts, isEmpty);
+
+      // Grandma should be queued in Alarm mode with higher priority & ALARM title.
+      final grandmaAlert = queue.firstWhere(
+        (a) => a.payload == 'wax:grandma:alarm',
+      );
+      final turtleAlert = queue.firstWhere(
+        (a) => a.payload == 'wax:turtle:notification',
+      );
+      expect(grandmaAlert.isAlarm, isTrue);
+      expect(grandmaAlert.title, startsWith('ALARM:'));
+      expect(grandmaAlert.priority, greaterThan(turtleAlert.priority));
+      expect(turtleAlert.isAlarm, isFalse);
+    });
+
+    test('migrates legacy enabledWaxEvents JSON to per-event alert modes', () {
+      final migrated = ReminderSettings.fromJson({
+        'enabledWaxEvents': ['geyser', 'grandma'],
+        'leadMinutes': 10,
+      });
+      expect(
+        migrated.alertModeFor(WaxEventType.geyser),
+        WaxAlertMode.notification,
+      );
+      expect(
+        migrated.alertModeFor(WaxEventType.grandma),
+        WaxAlertMode.notification,
+      );
+      expect(migrated.alertModeFor(WaxEventType.turtle), WaxAlertMode.off);
+      expect(migrated.leadMinutes, 10);
     });
   });
 }

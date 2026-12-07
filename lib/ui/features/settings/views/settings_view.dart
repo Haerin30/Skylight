@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:skylight/data/repositories/live_events_repository.dart';
+import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/notification_scheduler.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
@@ -158,7 +159,7 @@ class SettingsView extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               SectionHeader(
-                title: 'Notification Rules',
+                title: 'Notification & Alarm Rules',
                 trailing: Text(
                   '${viewModel.queuedAlertsCount}/${NotificationScheduler.maxQueuedAlerts} queued',
                   style: theme.textTheme.labelMedium?.copyWith(
@@ -173,18 +174,19 @@ class SettingsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Text(
+                      'Alarms play on your phone’s Alarm volume stream and loop until dismissed. '
+                      'Rolling 36h queue stays safely under the iOS 64-alert limit.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
                       children: [
-                        Expanded(
-                          child: Text(
-                            'Rolling 36-hour alert queue stays safely under the iOS 64-notification cap.',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        FilledButton.tonal(
+                        FilledButton.tonalIcon(
                           onPressed: () async {
                             final granted = await viewModel
                                 .requestPermissions();
@@ -193,13 +195,35 @@ class SettingsView extends StatelessWidget {
                               SnackBar(
                                 content: Text(
                                   granted
-                                      ? 'Notification permissions granted.'
+                                      ? 'Alert & exact-alarm permissions granted.'
                                       : 'Reminder queue updated (enable OS alerts on mobile device).',
                                 ),
                               ),
                             );
                           },
-                          child: const Text('Enable OS'),
+                          icon: const Icon(
+                            Icons.notifications_active_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('Enable Alerts'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final scheduled = await viewModel
+                                .scheduleTestAlarm();
+                            if (!context.mounted) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  scheduled
+                                      ? 'Test alarm set! Lock your screen — it will ring in 10 seconds.'
+                                      : 'Test alarm is available on Android / iOS devices.',
+                                ),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.alarm_add_rounded, size: 18),
+                          label: const Text('Test Alarm (10s)'),
                         ),
                       ],
                     ),
@@ -259,20 +283,71 @@ class SettingsView extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const SectionHeader(title: 'Wax Event Alerts'),
+              const SectionHeader(title: 'Per-Event Alert Mode'),
               const SizedBox(height: 8),
               SkyCard(
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Column(
                   children: WaxEventType.values.map((type) {
-                    final enabled = s.enabledWaxEvents.contains(type);
+                    final mode = s.alertModeFor(type);
                     return Column(
                       children: [
-                        SwitchListTile(
-                          title: Text(type.title),
-                          subtitle: Text(type.scheduleSummary),
-                          value: enabled,
-                          onChanged: (_) => viewModel.toggleWaxReminder(type),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                type.title,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                type.scheduleSummary,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<WaxAlertMode>(
+                                  showSelectedIcon: false,
+                                  segments: const [
+                                    ButtonSegment(
+                                      value: WaxAlertMode.off,
+                                      label: Text('Off'),
+                                      icon: Icon(
+                                        Icons.notifications_off_outlined,
+                                        size: 16,
+                                      ),
+                                    ),
+                                    ButtonSegment(
+                                      value: WaxAlertMode.notification,
+                                      label: Text('Notify'),
+                                      icon: Icon(
+                                        Icons.notifications_active_outlined,
+                                        size: 16,
+                                      ),
+                                    ),
+                                    ButtonSegment(
+                                      value: WaxAlertMode.alarm,
+                                      label: Text('Alarm'),
+                                      icon: Icon(
+                                        Icons.alarm_on_rounded,
+                                        size: 16,
+                                      ),
+                                    ),
+                                  ],
+                                  selected: {mode},
+                                  onSelectionChanged: (sel) => viewModel
+                                      .setWaxAlertMode(type, sel.first),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                         if (type != WaxEventType.values.last)
                           const Divider(height: 1),

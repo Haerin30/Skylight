@@ -1,5 +1,30 @@
 import 'package:skylight/domain/models/wax_event.dart';
 
+/// Per-event reminder delivery mode.
+enum WaxAlertMode {
+  off(id: 'off', label: 'Off'),
+  notification(id: 'notification', label: 'Notify'),
+  alarm(id: 'alarm', label: 'Alarm');
+
+  const WaxAlertMode({required this.id, required this.label});
+
+  final String id;
+  final String label;
+
+  WaxAlertMode get nextCycle => switch (this) {
+    WaxAlertMode.off => WaxAlertMode.notification,
+    WaxAlertMode.notification => WaxAlertMode.alarm,
+    WaxAlertMode.alarm => WaxAlertMode.off,
+  };
+
+  static WaxAlertMode fromId(String? id) {
+    return WaxAlertMode.values.firstWhere(
+      (m) => m.id == id,
+      orElse: () => WaxAlertMode.off,
+    );
+  }
+}
+
 /// Selectable display timezones for all clocks, schedules, and quiet hours.
 enum SkyDisplayTimezone {
   philippines(
@@ -54,14 +79,10 @@ enum SkyDisplayTimezone {
   }
 }
 
-/// User preferences for reminders, time display, and theme.
+/// User preferences for reminders, alarms, time display, and theme.
 class ReminderSettings {
   const ReminderSettings({
-    this.enabledWaxEvents = const {
-      WaxEventType.geyser,
-      WaxEventType.grandma,
-      WaxEventType.turtle,
-    },
+    this.waxAlertModes = defaultAlertModes,
     this.leadMinutes = 5,
     this.quietHoursEnabled = true,
     this.quietStartHour = 23,
@@ -72,7 +93,14 @@ class ReminderSettings {
     this.useDarkTheme = true,
   });
 
-  final Set<WaxEventType> enabledWaxEvents;
+  static const Map<WaxEventType, WaxAlertMode> defaultAlertModes = {
+    WaxEventType.geyser: WaxAlertMode.notification,
+    WaxEventType.grandma: WaxAlertMode.notification,
+    WaxEventType.turtle: WaxAlertMode.notification,
+    WaxEventType.dreamsSkater: WaxAlertMode.off,
+  };
+
+  final Map<WaxEventType, WaxAlertMode> waxAlertModes;
   final int leadMinutes;
   final bool quietHoursEnabled;
   final int quietStartHour;
@@ -81,6 +109,20 @@ class ReminderSettings {
   final bool use24HourFormat;
   final SkyDisplayTimezone displayTimezone;
   final bool useDarkTheme;
+
+  WaxAlertMode alertModeFor(WaxEventType type) =>
+      waxAlertModes[type] ?? WaxAlertMode.off;
+
+  Set<WaxEventType> get enabledWaxEvents => WaxEventType.values
+      .where((t) => alertModeFor(t) != WaxAlertMode.off)
+      .toSet();
+
+  bool get hasAnyAlarmEnabled =>
+      WaxEventType.values.any((t) => alertModeFor(t) == WaxAlertMode.alarm);
+
+  ReminderSettings withAlertMode(WaxEventType type, WaxAlertMode mode) {
+    return copyWith(waxAlertModes: {...waxAlertModes, type: mode});
+  }
 
   bool isInQuietHours(DateTime displayTime) {
     if (!quietHoursEnabled) return false;
@@ -94,7 +136,7 @@ class ReminderSettings {
   }
 
   ReminderSettings copyWith({
-    Set<WaxEventType>? enabledWaxEvents,
+    Map<WaxEventType, WaxAlertMode>? waxAlertModes,
     int? leadMinutes,
     bool? quietHoursEnabled,
     int? quietStartHour,
@@ -105,7 +147,7 @@ class ReminderSettings {
     bool? useDarkTheme,
   }) {
     return ReminderSettings(
-      enabledWaxEvents: enabledWaxEvents ?? this.enabledWaxEvents,
+      waxAlertModes: waxAlertModes ?? this.waxAlertModes,
       leadMinutes: leadMinutes ?? this.leadMinutes,
       quietHoursEnabled: quietHoursEnabled ?? this.quietHoursEnabled,
       quietStartHour: quietStartHour ?? this.quietStartHour,
@@ -118,7 +160,9 @@ class ReminderSettings {
   }
 
   Map<String, dynamic> toJson() => {
-    'enabledWaxEvents': enabledWaxEvents.map((e) => e.id).toList(),
+    'waxAlertModes': {
+      for (final type in WaxEventType.values) type.id: alertModeFor(type).id,
+    },
     'leadMinutes': leadMinutes,
     'quietHoursEnabled': quietHoursEnabled,
     'quietStartHour': quietStartHour,
@@ -130,14 +174,27 @@ class ReminderSettings {
   };
 
   factory ReminderSettings.fromJson(Map<String, dynamic> json) {
-    final rawIds =
-        (json['enabledWaxEvents'] as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toSet() ??
-        {'geyser', 'grandma', 'turtle'};
-    final parsedEvents = WaxEventType.values
-        .where((e) => rawIds.contains(e.id))
-        .toSet();
+    final Map<WaxEventType, WaxAlertMode> parsedModes;
+    final rawModes = json['waxAlertModes'];
+    if (rawModes is Map<String, dynamic>) {
+      parsedModes = {
+        for (final type in WaxEventType.values)
+          type: WaxAlertMode.fromId(rawModes[type.id] as String?),
+      };
+    } else {
+      // Backward compatibility for earlier saved `enabledWaxEvents` lists.
+      final rawIds =
+          (json['enabledWaxEvents'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          {'geyser', 'grandma', 'turtle'};
+      parsedModes = {
+        for (final type in WaxEventType.values)
+          type: rawIds.contains(type.id)
+              ? WaxAlertMode.notification
+              : WaxAlertMode.off,
+      };
+    }
 
     final tzId = json['displayTimezone'] as String?;
     final legacyShowPt = json['showPacificTime'] as bool? ?? false;
@@ -148,7 +205,7 @@ class ReminderSettings {
               : SkyDisplayTimezone.philippines);
 
     return ReminderSettings(
-      enabledWaxEvents: parsedEvents,
+      waxAlertModes: parsedModes,
       leadMinutes: (json['leadMinutes'] as num?)?.toInt() ?? 5,
       quietHoursEnabled: json['quietHoursEnabled'] as bool? ?? true,
       quietStartHour: (json['quietStartHour'] as num?)?.toInt() ?? 23,
