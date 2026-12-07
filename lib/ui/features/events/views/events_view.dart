@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:skylight/domain/models/live_events_catalog.dart';
+import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
@@ -119,9 +120,7 @@ class _WaxTimelineList extends StatelessWidget {
       itemBuilder: (context, index) {
         final occ = events[index];
         final active = occ.isActiveAt(now);
-        final bellEnabled = viewModel.settings.enabledWaxEvents.contains(
-          occ.type,
-        );
+        final alertMode = viewModel.settings.alertModeFor(occ.type);
         final capped = viewModel.checklist.isCappedFor(occ.type);
 
         return SkyCard(
@@ -186,18 +185,22 @@ class _WaxTimelineList extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: bellEnabled
-                    ? 'Mute ${occ.type.shortTitle}'
-                    : 'Notify ${occ.type.shortTitle}',
+                tooltip:
+                    '${occ.type.shortTitle}: ${alertMode.label} (tap to cycle)',
                 icon: Icon(
-                  bellEnabled
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_none_rounded,
-                  color: bellEnabled
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.onSurfaceVariant,
+                  switch (alertMode) {
+                    WaxAlertMode.off => Icons.notifications_none_rounded,
+                    WaxAlertMode.notification =>
+                      Icons.notifications_active_rounded,
+                    WaxAlertMode.alarm => Icons.alarm_on_rounded,
+                  },
+                  color: switch (alertMode) {
+                    WaxAlertMode.off => theme.colorScheme.onSurfaceVariant,
+                    WaxAlertMode.notification => theme.colorScheme.primary,
+                    WaxAlertMode.alarm => SkyColors.shardRed,
+                  },
                 ),
-                onPressed: () => viewModel.toggleWaxReminder(occ.type),
+                onPressed: () => viewModel.cycleWaxAlertMode(occ.type),
               ),
             ],
           ),

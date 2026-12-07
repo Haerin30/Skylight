@@ -56,6 +56,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Settings & Reminders'), findsOneWidget);
       expect(find.text('Live Events Remote Sync'), findsOneWidget);
+      expect(find.text('Test Alarm (10s)'), findsOneWidget);
     },
   );
 }

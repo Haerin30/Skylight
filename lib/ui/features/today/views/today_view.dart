@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/major_event.dart';
+import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:skylight/domain/models/wax_event.dart';
 import 'package:skylight/domain/use_cases/sky_time.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
@@ -171,9 +172,7 @@ class _NextWaxHeroCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final isActive = occurrence.isActiveAt(nowUtc);
-    final reminderOn = viewModel.settings.enabledWaxEvents.contains(
-      occurrence.type,
-    );
+    final alertMode = viewModel.settings.alertModeFor(occurrence.type);
     final countdown = isActive
         ? occurrence.timeRemaining(nowUtc)
         : occurrence.timeUntilStart(nowUtc);
@@ -205,13 +204,20 @@ class _NextWaxHeroCard extends StatelessWidget {
               const Spacer(),
               IconButton.filledTonal(
                 visualDensity: VisualDensity.compact,
-                tooltip: reminderOn ? 'Mute reminder' : 'Enable reminder',
-                onPressed: () => viewModel.toggleWaxReminder(occurrence.type),
+                tooltip:
+                    'Alert: ${alertMode.label} (tap to cycle Off / Notify / Alarm)',
+                onPressed: () => viewModel.cycleWaxAlertMode(occurrence.type),
                 icon: Icon(
-                  reminderOn
-                      ? Icons.notifications_active_rounded
-                      : Icons.notifications_off_outlined,
+                  switch (alertMode) {
+                    WaxAlertMode.off => Icons.notifications_off_outlined,
+                    WaxAlertMode.notification =>
+                      Icons.notifications_active_rounded,
+                    WaxAlertMode.alarm => Icons.alarm_on_rounded,
+                  },
                   size: 18,
+                  color: alertMode == WaxAlertMode.alarm
+                      ? SkyColors.shardRed
+                      : null,
                 ),
               ),
             ],
