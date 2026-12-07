@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:skylight/data/repositories/live_events_repository.dart';
 import 'package:skylight/data/repositories/planner_repository.dart';
 import 'package:skylight/data/repositories/reminder_repository.dart';
 import 'package:skylight/data/services/notification_service.dart';
@@ -46,6 +47,7 @@ class _SkyLightAppState extends State<SkyLightApp> {
         storageService: storage,
         notificationService: notifications,
       ),
+      liveEventsRepository: LiveEventsRepository(storageService: storage),
       enableTicker: widget.enableLiveTicker,
     );
     _calculatorViewModel = CalculatorViewModel();

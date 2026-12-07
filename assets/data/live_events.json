@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "updatedAtUtc": "2026-12-07T00:00:00Z",
+  "seasons": [
+    {
+      "id": "season_winter_2026",
+      "name": "Season of Starlight",
+      "tagline": "Gather seasonal candles daily in the quest realm to complete all 4 spirit trees.",
+      "startUtc": "2026-10-19T07:00:00Z",
+      "endUtc": "2027-01-04T07:59:59Z",
+      "estimatedTotalSeasonalCandles": 386
+    },
+    {
+      "id": "season_spring_2027",
+      "name": "Upcoming Spring Season",
+      "tagline": "Edit assets/data/live_events.json on GitHub anytime to update dates and name.",
+      "startUtc": "2027-01-18T08:00:00Z",
+      "endUtc": "2027-04-05T06:59:59Z",
+      "estimatedTotalSeasonalCandles": 390
+    }
+  ],
+  "daysOfEvents": [
+    {
+      "id": "days_of_feast_2026",
+      "name": "Days of Feast",
+      "description": "Snowy Home & Aviary celebration with skating, snowboard races, and cozy winter cosmetics.",
+      "startUtc": "2026-12-14T08:00:00Z",
+      "endUtc": "2027-01-04T07:59:59Z",
+      "eventCurrency": "Snowflake Tickets",
+      "dailyTicketNote": "5 daily Snowflake Tickets in Aviary Village & Hermit race."
+    },
+    {
+      "id": "days_of_fortune_2027",
+      "name": "Days of Fortune",
+      "description": "Lunar New Year dragon fireworks, festive light showers, and returning fortune capes.",
+      "startUtc": "2027-01-25T08:00:00Z",
+      "endUtc": "2027-02-08T07:59:59Z",
+      "eventCurrency": "Fortune Tickets",
+      "dailyTicketNote": "5 daily Tickets around Valley & Aviary Pier."
+    },
+    {
+      "id": "days_of_love_2027",
+      "name": "Days of Love",
+      "description": "Double Hearts gifting event with blossom gondola and meteor showers.",
+      "startUtc": "2027-02-10T08:00:00Z",
+      "endUtc": "2027-02-24T07:59:59Z",
+      "eventCurrency": "Heart Tickets",
+      "dailyTicketNote": "5 daily Tickets at the Jellyfish Cove pier."
+    },
+    {
+      "id": "days_of_bloom_2027",
+      "name": "Days of Bloom",
+      "description": "Sakura, wisteria, and tulip blooms across Daylight Prairie and Hidden Forest.",
+      "startUtc": "2027-03-22T07:00:00Z",
+      "endUtc": "2027-04-12T06:59:59Z",
+      "eventCurrency": "Bloom Tickets",
+      "dailyTicketNote": "5 daily Tickets in Forgotten Ark & Prairie Peaks."
+    }
+  ],
+  "travelingSpiritPresets": [
+    {
+      "id": "ts_dancing_performer",
+      "spiritName": "Dancing Performer",
+      "seasonOrigin": "Season of Dreams",
+      "realm": "Valley of Triumph",
+      "visitStartUtc": "2026-12-10T08:00:00Z",
+      "visitEndUtc": "2026-12-14T07:59:59Z",
+      "isFeatured": true,
+      "nodes": [
+        { "id": "base_blessings", "title": "Base Blessings & Wing Buff Path", "candlesCost": 15, "heartsCost": 3, "ascendedCost": 2, "isWingBuff": true },
+        { "id": "emote_upgrades", "title": "Showdance Emote (Lv. 2–4)", "candlesCost": 0, "heartsCost": 13, "ascendedCost": 0 },
+        { "id": "hat_hair", "title": "Conical Hat Hair", "candlesCost": 45, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "mask", "title": "Phoenix Mask", "candlesCost": 48, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "cape", "title": "Performer Cape", "candlesCost": 75, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "lute", "title": "Pipa / Lute Instrument", "candlesCost": 70, "heartsCost": 0, "ascendedCost": 0 }
+      ]
+    },
+    {
+      "id": "ts_bearhug_hermit",
+      "spiritName": "Bearhug Hermit",
+      "seasonOrigin": "Season of Dreams",
+      "realm": "Valley of Triumph",
+      "isFeatured": false,
+      "nodes": [
+        { "id": "base_blessings", "title": "Base Blessings & Wing Buff Path", "candlesCost": 10, "heartsCost": 3, "ascendedCost": 2, "isWingBuff": true },
+        { "id": "friend_action", "title": "Bearhug Friend Action (Lv. 2)", "candlesCost": 0, "heartsCost": 8, "ascendedCost": 0 },
+        { "id": "horns", "title": "Yeti Horns Headpiece", "candlesCost": 42, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "hair", "title": "Fluffy Yeti Hair", "candlesCost": 50, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "pants", "title": "Fluffy Yeti Outfit", "candlesCost": 70, "heartsCost": 0, "ascendedCost": 0 }
+      ]
+    },
+    {
+      "id": "ts_prophet_of_fire",
+      "spiritName": "Prophet of Fire",
+      "seasonOrigin": "Season of Prophecy",
+      "realm": "Isle of Dawn",
+      "isFeatured": false,
+      "nodes": [
+        { "id": "base_blessings", "title": "Base Blessings & Wing Buff Path", "candlesCost": 10, "heartsCost": 3, "ascendedCost": 2, "isWingBuff": true },
+        { "id": "emote_upgrades", "title": "Chest Pound Emote (Lv. 2–4)", "candlesCost": 0, "heartsCost": 13, "ascendedCost": 0 },
+        { "id": "hair", "title": "Fire Prophet Hair", "candlesCost": 44, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "mask", "title": "Lion Mask", "candlesCost": 54, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "pants", "title": "Fire Prophet Pants", "candlesCost": 75, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "brazier", "title": "Fire Cauldron Prop", "candlesCost": 13, "heartsCost": 0, "ascendedCost": 0 }
+      ]
+    },
+    {
+      "id": "ts_peeking_postman",
+      "spiritName": "Peeking Postman",
+      "seasonOrigin": "Season of Dreams",
+      "realm": "Valley of Triumph",
+      "isFeatured": false,
+      "nodes": [
+        { "id": "base_blessings", "title": "Base Blessings & Wing Buff Path", "candlesCost": 10, "heartsCost": 3, "ascendedCost": 2, "isWingBuff": true },
+        { "id": "emote_upgrades", "title": "Peek Emote (Lv. 2–4)", "candlesCost": 0, "heartsCost": 13, "ascendedCost": 0 },
+        { "id": "mask", "title": "Bunny Mask", "candlesCost": 54, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "cape", "title": "Red Scarf Cape", "candlesCost": 65, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "pants", "title": "Postman Outfit", "candlesCost": 70, "heartsCost": 0, "ascendedCost": 0 },
+        { "id": "shoes", "title": "Postman Boots", "candlesCost": 36, "heartsCost": 0, "ascendedCost": 0 }
+      ]
+    }
+  ]
+}

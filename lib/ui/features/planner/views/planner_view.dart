@@ -1,30 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/planner_models.dart';
 import 'package:skylight/ui/core/theme/skylight_theme.dart';
 import 'package:skylight/ui/core/widgets/sky_widgets.dart';
 import 'package:skylight/ui/features/planner/view_models/planner_view_model.dart';
+import 'package:skylight/ui/features/today/view_models/sky_schedule_view_model.dart';
 
 /// Cosmetic & Traveling Spirit Savings Planner tab.
 class PlannerView extends StatelessWidget {
-  const PlannerView({super.key, required this.viewModel});
+  const PlannerView({
+    super.key,
+    required this.viewModel,
+    required this.scheduleViewModel,
+  });
 
   final PlannerViewModel viewModel;
+  final SkyScheduleViewModel scheduleViewModel;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: viewModel,
+      listenable: Listenable.merge([viewModel, scheduleViewModel]),
       builder: (context, _) {
         final wallet = viewModel.wallet;
         final forecast = viewModel.forecast;
         final items = viewModel.items;
+        final presets = scheduleViewModel.travelingSpiritPresets;
         final theme = Theme.of(context);
 
         return Scaffold(
           appBar: AppBar(
             title: const Text('Savings Planner'),
             actions: [
+              if (presets.isNotEmpty)
+                TextButton.icon(
+                  onPressed: () =>
+                      _showSpiritPresetsSheet(context, viewModel, presets),
+                  icon: const Icon(Icons.hiking_rounded, size: 18),
+                  label: const Text('TS Trees'),
+                ),
               TextButton.icon(
                 onPressed: () => _showEditWalletDialog(context, viewModel),
                 icon: const Icon(Icons.edit_outlined, size: 18),
@@ -64,7 +79,7 @@ class PlannerView extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       child: Text(
-                        'No cosmetics added yet. Tap "Add Goal" to plan for a Traveling Spirit or event!',
+                        'No cosmetics added yet. Tap "TS Trees" to import a Traveling Spirit or "Add Goal" for custom items!',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
@@ -88,6 +103,209 @@ class PlannerView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Future<void> _showSpiritPresetsSheet(
+    BuildContext context,
+    PlannerViewModel vm,
+    List<TravelingSpiritPreset> presets,
+  ) async {
+    var selectedSpirit = presets.firstWhere(
+      (p) => p.isFeatured,
+      orElse: () => presets.first,
+    );
+    var selectedIds = selectedSpirit.nodes.map((n) => n.id).toSet();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final theme = Theme.of(ctx);
+          final chosenNodes = selectedSpirit.nodes
+              .where((n) => selectedIds.contains(n.id))
+              .toList();
+          final candlesSum = chosenNodes.fold(0, (s, n) => s + n.candlesCost);
+          final heartsSum = chosenNodes.fold(0, (s, n) => s + n.heartsCost);
+          final acSum = chosenNodes.fold(0, (s, n) => s + n.ascendedCost);
+
+          return DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.72,
+            minChildSize: 0.5,
+            maxChildSize: 0.92,
+            builder: (ctx, scrollController) => Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Traveling Spirit Tree Presets',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: presets.map((spirit) {
+                        final isSelected = spirit.id == selectedSpirit.id;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            avatar: spirit.isFeatured
+                                ? const Icon(Icons.star_rounded, size: 16)
+                                : null,
+                            label: Text(spirit.spiritName),
+                            selected: isSelected,
+                            onSelected: (_) {
+                              setModalState(() {
+                                selectedSpirit = spirit;
+                                selectedIds = spirit.nodes
+                                    .map((n) => n.id)
+                                    .toSet();
+                              });
+                            },
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      RealmBadge(realm: selectedSpirit.realm),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          selectedSpirit.seasonOrigin,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          setModalState(() {
+                            if (selectedIds.length ==
+                                selectedSpirit.nodes.length) {
+                              selectedIds = selectedSpirit.nodes
+                                  .where((n) => n.isWingBuff)
+                                  .map((n) => n.id)
+                                  .toSet();
+                            } else {
+                              selectedIds = selectedSpirit.nodes
+                                  .map((n) => n.id)
+                                  .toSet();
+                            }
+                          });
+                        },
+                        child: Text(
+                          selectedIds.length == selectedSpirit.nodes.length
+                              ? 'Wing Buff Only'
+                              : 'Select All',
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: ListView.separated(
+                      controller: scrollController,
+                      itemCount: selectedSpirit.nodes.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 6),
+                      itemBuilder: (ctx, index) {
+                        final node = selectedSpirit.nodes[index];
+                        final checked = selectedIds.contains(node.id);
+                        final costParts = <String>[
+                          if (node.candlesCost > 0)
+                            '${node.candlesCost} Candles',
+                          if (node.heartsCost > 0) '${node.heartsCost} Hearts',
+                          if (node.ascendedCost > 0) '${node.ascendedCost} AC',
+                        ].join(' • ');
+
+                        return SkyCard(
+                          padding: EdgeInsets.zero,
+                          child: CheckboxListTile(
+                            value: checked,
+                            title: Text(
+                              node.title,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              costParts,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.primary,
+                              ),
+                            ),
+                            onChanged: (v) {
+                              setModalState(() {
+                                if (v == true) {
+                                  selectedIds.add(node.id);
+                                } else {
+                                  selectedIds.remove(node.id);
+                                }
+                              });
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Selected: $candlesSum Candles • $heartsSum Hearts • $acSum AC',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: selectedIds.isEmpty
+                          ? null
+                          : () async {
+                              final count = await vm.importSpiritNodes(
+                                spirit: selectedSpirit,
+                                selectedNodeIds: selectedIds,
+                              );
+                              if (!ctx.mounted) return;
+                              Navigator.of(ctx).pop();
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    count > 0
+                                        ? 'Imported $count node${count == 1 ? '' : 's'} from ${selectedSpirit.spiritName}!'
+                                        : 'Those nodes are already in your wishlist.',
+                                  ),
+                                ),
+                              );
+                            },
+                      icon: const Icon(Icons.playlist_add_check),
+                      label: Text(
+                        'Import ${selectedIds.length} Node${selectedIds.length == 1 ? '' : 's'}',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 

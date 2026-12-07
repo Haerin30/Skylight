@@ -54,8 +54,10 @@ GoRouter createAppRouter({
             routes: [
               GoRoute(
                 path: '/planner',
-                builder: (context, state) =>
-                    PlannerView(viewModel: plannerViewModel),
+                builder: (context, state) => PlannerView(
+                  viewModel: plannerViewModel,
+                  scheduleViewModel: scheduleViewModel,
+                ),
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:skylight/data/repositories/planner_repository.dart';
+import 'package:skylight/domain/models/live_events_catalog.dart';
 import 'package:skylight/domain/models/planner_models.dart';
 import 'package:skylight/domain/use_cases/savings_calculator.dart';
 
@@ -43,6 +44,38 @@ class PlannerViewModel extends ChangeNotifier {
     _items = [..._items, item];
     notifyListeners();
     await _repository.saveWishlist(_items);
+  }
+
+  /// Imports selected nodes from a [TravelingSpiritPreset], skipping duplicates already saved.
+  Future<int> importSpiritNodes({
+    required TravelingSpiritPreset spirit,
+    required Set<String> selectedNodeIds,
+  }) async {
+    final existingIds = _items.map((e) => e.id).toSet();
+    final added = <WishlistItem>[];
+    final now = _clock();
+    final deadline =
+        (spirit.visitEndUtc != null && spirit.visitEndUtc!.isAfter(now))
+        ? spirit.visitEndUtc
+        : null;
+
+    for (final node in spirit.nodes) {
+      if (!selectedNodeIds.contains(node.id)) continue;
+      final candidate = node.toWishlistItem(
+        spiritName: spirit.spiritName,
+        deadlineUtc: deadline,
+      );
+      if (existingIds.add(candidate.id)) {
+        added.add(candidate);
+      }
+    }
+
+    if (added.isEmpty) return 0;
+
+    _items = [..._items, ...added];
+    notifyListeners();
+    await _repository.saveWishlist(_items);
+    return added.length;
   }
 
   Future<void> togglePurchased(String id) async {
