@@ -38,10 +38,12 @@ class _EventsViewState extends State<EventsView> {
                 padding: const EdgeInsets.only(right: 12),
                 child: ActionChip(
                   avatar: const Icon(Icons.public, size: 16),
-                  label: Text(vm.settings.showPacificTime ? 'PT' : 'Local'),
-                  onPressed: () => vm.updateSettings(
-                    vm.settings.copyWith(
-                      showPacificTime: !vm.settings.showPacificTime,
+                  label: Text(vm.settings.displayTimezone.shortLabel),
+                  onPressed: () => showTimezonePickerDialog(
+                    context,
+                    current: vm.settings.displayTimezone,
+                    onSelected: (zone) => vm.updateSettings(
+                      vm.settings.copyWith(displayTimezone: zone),
                     ),
                   ),
                 ),
@@ -227,7 +229,10 @@ class _ShardForecastList extends StatelessWidget {
         final accent = !day.hasShard
             ? theme.colorScheme.onSurfaceVariant
             : (isRed ? SkyColors.shardRed : SkyColors.shardBlack);
-        final dateLabel = DateFormat('EEE, MMM d').format(day.pacificDate);
+        final dateLabel = day.windows.isNotEmpty
+            ? formatSkyDate(day.windows.first.landUtc, viewModel.settings)
+            : DateFormat('EEE, MMM d').format(day.pacificDate);
+        final tzLabel = viewModel.settings.displayTimezone.shortLabel;
 
         return SkyCard(
           borderColor: isToday && day.hasShard
@@ -239,7 +244,9 @@ class _ShardForecastList extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    isToday ? 'Today ($dateLabel PT)' : '$dateLabel PT',
+                    isToday
+                        ? 'Today ($dateLabel • $tzLabel)'
+                        : '$dateLabel • $tzLabel',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
@@ -405,12 +412,9 @@ class _MajorEventsAndSeasonsList extends StatelessWidget {
           final targetFormatted = formatSkyClockTime(
             event.targetUtc,
             viewModel.settings,
+            includeZoneSuffix: true,
           );
-          final targetDate = DateFormat('EEE, MMM d').format(
-            viewModel.settings.showPacificTime
-                ? SkyTime.toPacific(event.targetUtc)
-                : event.targetUtc.toLocal(),
-          );
+          final targetDate = formatSkyDate(event.targetUtc, viewModel.settings);
           return Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: SkyCard(

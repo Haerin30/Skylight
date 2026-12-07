@@ -78,7 +78,7 @@ class TodayView extends StatelessWidget {
               SectionHeader(
                 title: 'Daily Wax & Routine',
                 trailing: Text(
-                  'Resets 00:00 PT',
+                  'Resets ${formatSkyClockTime(viewModel.majorEvents.first.targetUtc, settings, includeZoneSuffix: true)}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -263,7 +263,7 @@ class _NextWaxHeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    'Window',
+                    'Window (${viewModel.settings.displayTimezone.shortLabel})',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),

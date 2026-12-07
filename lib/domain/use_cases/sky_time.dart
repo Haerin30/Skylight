@@ -1,10 +1,12 @@
+import 'package:skylight/domain/models/reminder_settings.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Centralized Pacific Time (`America/Los_Angeles`) utilities for Sky: COTL.
+/// Centralized timezone utilities for Sky: COTL.
 ///
-/// Sky's server clock follows Pacific Time including automatic PST (UTC-8)
-/// and PDT (UTC-7) Daylight Saving transitions.
+/// Sky's game servers anchor events to `America/Los_Angeles` (PST/PDT), and
+/// SkyLight converts every displayed timestamp into the user's chosen timezone
+/// (defaulting to Philippine Time `Asia/Manila`, UTC+8).
 class SkyTime {
   SkyTime._();
 
@@ -24,13 +26,44 @@ class SkyTime {
     return _pacific!;
   }
 
-  /// Converts any [DateTime] to Pacific Time (`America/Los_Angeles`).
-  static tz.TZDateTime toPacific(DateTime moment) {
-    ensureInitialized();
-    return tz.TZDateTime.from(moment.toUtc(), pacificLocation);
+  /// Unwraps any [DateTime] (including [tz.TZDateTime]) into a pure Dart UTC
+  /// [DateTime] so `.toLocal()` always uses the OS timezone rather than `tz.local`.
+  static DateTime toNativeUtc(DateTime moment) {
+    return DateTime.fromMicrosecondsSinceEpoch(
+      moment.microsecondsSinceEpoch,
+      isUtc: true,
+    );
   }
 
-  /// Builds a UTC [DateTime] from Pacific calendar components.
+  /// Converts any [DateTime] to Sky server Pacific Time (`America/Los_Angeles`).
+  static tz.TZDateTime toPacific(DateTime moment) {
+    ensureInitialized();
+    return tz.TZDateTime.from(toNativeUtc(moment), pacificLocation);
+  }
+
+  /// Converts any [DateTime] into wall-clock components in the user's selected
+  /// [SkyDisplayTimezone] (pure Dart [DateTime] for safe `DateFormat` display).
+  static DateTime toDisplayTime(DateTime moment, SkyDisplayTimezone timezone) {
+    ensureInitialized();
+    final nativeUtc = toNativeUtc(moment);
+    final iana = timezone.ianaId;
+    if (iana == null) {
+      return nativeUtc.toLocal();
+    }
+    final zoned = tz.TZDateTime.from(nativeUtc, tz.getLocation(iana));
+    return DateTime(
+      zoned.year,
+      zoned.month,
+      zoned.day,
+      zoned.hour,
+      zoned.minute,
+      zoned.second,
+      zoned.millisecond,
+      zoned.microsecond,
+    );
+  }
+
+  /// Builds a pure Dart UTC [DateTime] from Sky server Pacific calendar components.
   static DateTime pacificToUtc(
     int year,
     int month,
@@ -40,7 +73,7 @@ class SkyTime {
     int second = 0,
   ]) {
     ensureInitialized();
-    return tz.TZDateTime(
+    final zoned = tz.TZDateTime(
       pacificLocation,
       year,
       month,
@@ -48,10 +81,11 @@ class SkyTime {
       hour,
       minute,
       second,
-    ).toUtc();
+    );
+    return toNativeUtc(zoned);
   }
 
-  /// Stable `YYYY-MM-DD` key for the Pacific calendar day containing [moment].
+  /// Stable `YYYY-MM-DD` key for the Sky server day containing [moment].
   static String pacificDateKey(DateTime moment) {
     final pt = toPacific(moment);
     final m = pt.month.toString().padLeft(2, '0');

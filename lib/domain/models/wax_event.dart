@@ -12,7 +12,7 @@ enum WaxEventType {
     dailyCapVisits: 4,
     estimatedWaxPerVisit: 250,
     dailyCapWax: 1000,
-    scheduleSummary: 'Even PT hours at :05 (10 min)',
+    scheduleSummary: 'Every 2 hours at :05 (10 min)',
     tip: 'Burn dark sea urchins erupting from the geyser. Max ~1,000 wax/day (~4 visits).',
   ),
   grandma(
@@ -25,7 +25,7 @@ enum WaxEventType {
     dailyCapVisits: 2,
     estimatedWaxPerVisit: 500,
     dailyCapWax: 1000,
-    scheduleSummary: 'Even PT hours at :35 (10 min)',
+    scheduleSummary: 'Every 2 hours at :35 (10 min)',
     tip: 'Burn buns at the table. Shares a 1,000 wax daily pool with the Turtle trail (~2 visits).',
   ),
   turtle(
@@ -38,7 +38,7 @@ enum WaxEventType {
     dailyCapVisits: 1,
     estimatedWaxPerVisit: 350,
     dailyCapWax: 350,
-    scheduleSummary: 'Even PT hours at :50 (10 min)',
+    scheduleSummary: 'Every 2 hours at :50 (10 min)',
     tip: 'Burn the darkness on the turtle shell and gather underwater clams once per day.',
   ),
   dreamsSkater(
@@ -51,7 +51,7 @@ enum WaxEventType {
     dailyCapVisits: 1,
     estimatedWaxPerVisit: 250,
     dailyCapWax: 250,
-    scheduleSummary: 'Fri–Sun, odd PT hours at :00 (15 min)',
+    scheduleSummary: 'Fri–Sun, every 2 hours at :00 (15 min)',
     tip: 'Follow the skating spirit on the Village ice rink for floating wax trails.',
   );
 

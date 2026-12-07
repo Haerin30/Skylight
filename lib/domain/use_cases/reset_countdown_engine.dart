@@ -31,7 +31,7 @@ class ResetCountdownEngine {
       id: 'daily_reset',
       type: MajorEventType.dailyReset,
       title: 'Daily Reset',
-      subtitle: 'Chevrons, Daily Quests & Candle Cakes refresh at 00:00 PT',
+      subtitle: 'Chevrons, Daily Quests & Candle Cakes refresh daily',
       targetUtc: nextResetUtc,
       isActive: false,
       statusLabel: 'Resets in',
@@ -60,7 +60,7 @@ class ResetCountdownEngine {
       id: 'eden_reset',
       type: MajorEventType.edenReset,
       title: 'Eye of Eden Reset',
-      subtitle: 'Weekly Ascended Candle statues refresh Sunday 00:00 PT',
+      subtitle: 'Weekly Ascended Candle statues refresh every Sunday',
       targetUtc: nextEdenUtc,
       isActive: false,
       statusLabel: 'Resets in',
@@ -112,7 +112,7 @@ class ResetCountdownEngine {
       title: 'Traveling Spirit',
       subtitle: isVisiting
           ? 'Currently in Home / Aviary — grab Wing Buff & cosmetics before reset'
-          : 'Visits every 2 weeks (Thursday 00:00 PT – Sunday 23:59 PT)',
+          : 'Visits every 2 weeks for 96 hours (4 Sky days)',
       targetUtc: isVisiting ? endUtc : startUtc,
       isActive: isVisiting,
       statusLabel: isVisiting ? 'Departs in' : 'Arrives in',

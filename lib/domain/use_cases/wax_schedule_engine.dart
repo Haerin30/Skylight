@@ -99,7 +99,7 @@ class WaxScheduleEngine {
     DateTime nowUtc,
     DateTime endHorizonUtc,
   ) {
-    final startUtc = startPt.toUtc();
+    final startUtc = SkyTime.toNativeUtc(startPt);
     final endUtc = startUtc.add(type.duration);
     if (endUtc.isAfter(nowUtc) && !startUtc.isAfter(endHorizonUtc)) {
       target.add(
